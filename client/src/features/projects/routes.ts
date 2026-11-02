@@ -1,11 +1,16 @@
 import { createElement } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
+import { AppShell } from '@/components/AppShell'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
 import { lazyPage } from '@/lib/lazyPage'
 
 const ProjectsPage = lazyPage(
   () => import('./pages/ProjectsPage'),
   (module) => module.ProjectsPage,
+)
+const ProjectSectionPlaceholder = lazyPage(
+  () => import('./pages/ProjectSectionPlaceholder'),
+  (module) => module.ProjectSectionPlaceholder,
 )
 
 export const projectRoutes: RouteObject[] = [
@@ -17,8 +22,29 @@ export const projectRoutes: RouteObject[] = [
         index: true,
         element: createElement(Navigate, { to: '/projects', replace: true }),
       },
-      { path: 'projects', Component: ProjectsPage },
-      { path: 'projects/:projectId/*', Component: ProjectsPage },
+      {
+        Component: AppShell,
+        children: [
+          { path: 'projects', Component: ProjectsPage },
+          {
+            path: 'projects/:projectId',
+            element: createElement(Navigate, { to: 'backlog', replace: true }),
+          },
+          {
+            path: 'projects/:projectId/backlog',
+            Component: ProjectSectionPlaceholder,
+          },
+          {
+            path: 'projects/:projectId/board',
+            Component: ProjectSectionPlaceholder,
+          },
+          {
+            path: 'projects/:projectId/sprints',
+            Component: ProjectSectionPlaceholder,
+          },
+          { path: 'projects/:projectId/*', Component: ProjectSectionPlaceholder },
+        ],
+      },
     ],
   },
 ]

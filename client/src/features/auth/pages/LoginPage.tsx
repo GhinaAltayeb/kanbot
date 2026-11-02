@@ -3,20 +3,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { z } from 'zod'
 import { ApiError, fieldErrors } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/Spinner'
+import { loginSchema, type LoginValues } from '@/schemas/auth'
 import { useAuthStore } from '../auth-store'
 import { resolveRedirectTarget } from '../auth-utils'
-
-const loginSchema = z.object({
-  email: z.string().trim().email('Enter a valid email address'),
-  password: z.string().min(1, 'Password is required'),
-})
-
-type LoginValues = z.infer<typeof loginSchema>
 
 export function LoginPage() {
   const [searchParams] = useSearchParams()

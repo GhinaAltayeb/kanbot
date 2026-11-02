@@ -15,31 +15,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const restoreSession = useCallback(async () => {
+  const restoreSession = useCallback(async (isActive: () => boolean = () => true) => {
     const savedToken = localStorage.getItem(AUTH_TOKEN_KEY)
 
     if (!savedToken) {
-      useAuthStore.getState().logout()
+      if (isActive()) {
+        useAuthStore.getState().logout()
+      }
       return
     }
 
     const store = useAuthStore.getState()
     store.setStatus('loading')
     store.setRestoreError(null)
+
     try {
       const response = await authApi.me()
-      useAuthStore.getState().restoreUser(response.user)
+      if (isActive()) {
+        useAuthStore.getState().restoreUser(response.user)
+      }
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
+      if (!isActive() || (error instanceof ApiError && error.status === 401)) {
         return
       }
 
-      useAuthStore
-        .getState()
-        .setRestoreError(
-          error instanceof Error ? error.message : 'Unable to restore your session.',
-        )
-      useAuthStore.getState().setStatus('error')
+      const currentStore = useAuthStore.getState()
+      currentStore.setRestoreError(
+        error instanceof Error ? error.message : 'Unable to restore your session.',
+      )
+      currentStore.setStatus('error')
     }
   }, [])
 
@@ -68,30 +72,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     let active = true
-    authApi
-      .me()
-      .then((response) => {
-        if (active) {
-          useAuthStore.getState().restoreUser(response.user)
-        }
-      })
-      .catch((error: unknown) => {
-        if (!active || (error instanceof ApiError && error.status === 401)) {
-          return
-        }
-
-        useAuthStore
-          .getState()
-          .setRestoreError(
-            error instanceof Error ? error.message : 'Unable to restore your session.',
-          )
-        useAuthStore.getState().setStatus('error')
-      })
+    void restoreSession(() => active)
 
     return () => {
       active = false
     }
-  }, [])
+  }, [restoreSession])
 
   if (status === 'loading') {
     return (

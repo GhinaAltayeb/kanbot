@@ -3,29 +3,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
-import { z } from 'zod'
 import { ApiError, fieldErrors } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/Spinner'
+import { registerSchema, type RegisterValues } from '@/schemas/auth'
 import { useAuthStore } from '../auth-store'
-
-const registerSchema = z
-  .object({
-    name: z.string().trim().min(1, 'Name is required').max(80),
-    email: z.string().trim().email('Enter a valid email address'),
-    password: z
-      .string()
-      .min(8, 'Password must be at least 8 characters')
-      .max(200, 'Password must be 200 characters or fewer'),
-    confirmPassword: z.string().min(1, 'Please confirm your password'),
-  })
-  .refine((values) => values.password === values.confirmPassword, {
-    path: ['confirmPassword'],
-    message: 'Passwords do not match',
-  })
-
-type RegisterValues = z.infer<typeof registerSchema>
 
 export function RegisterPage() {
   const navigate = useNavigate()
