@@ -8,6 +8,10 @@ const ProjectsPage = lazyPage(
   () => import('./pages/ProjectsPage'),
   (module) => module.ProjectsPage,
 )
+const BacklogPage = lazyPage(
+  () => import('@/features/backlog/pages/BacklogPage'),
+  (module) => module.BacklogPage,
+)
 const ProjectSectionPlaceholder = lazyPage(
   () => import('./pages/ProjectSectionPlaceholder'),
   (module) => module.ProjectSectionPlaceholder,
@@ -32,7 +36,7 @@ export const projectRoutes: RouteObject[] = [
           },
           {
             path: 'projects/:projectId/backlog',
-            Component: ProjectSectionPlaceholder,
+            Component: BacklogPage,
           },
           {
             path: 'projects/:projectId/board',
