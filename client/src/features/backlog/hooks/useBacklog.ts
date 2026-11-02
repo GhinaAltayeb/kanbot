@@ -48,6 +48,7 @@ export function useBacklog(projectId: string | undefined, filters: BacklogFilter
       return todosApi.listBacklogTodos(projectId, filters)
     },
     enabled: Boolean(projectId),
+    placeholderData: (previousTodos) => previousTodos,
   })
 }
 
