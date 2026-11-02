@@ -21,6 +21,7 @@ export function BacklogPage() {
   const [todoToDelete, setTodoToDelete] = useState<Todo | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [createSprintOpen, setCreateSprintOpen] = useState(false)
+  
   const backlogFilters = useBacklogFilters()
   const backlogQuery = useBacklog(projectId, backlogFilters.filters)
   const sprintsQuery = useProjectSprints(projectId)
@@ -152,6 +153,7 @@ export function BacklogPage() {
         }}
         onDeleted={() => setSelectedTodo(null)}
       />
+      
       <TodoDeleteDialog
         todo={todoToDelete}
         open={deleteOpen}
