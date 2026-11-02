@@ -8,10 +8,13 @@ export function useBacklogFilters() {
   const urlSearch = searchParams.get('search') ?? ''
   const [searchState, setSearchState] = useState({ source: urlSearch, value: urlSearch })
   const searchValue = searchState.source === urlSearch ? searchState.value : urlSearch
+  
   const priorityParam = searchParams.get('priority')
-  const typeParam = searchParams.get('type')
   const priority = TODO_PRIORITIES.find((value) => value === priorityParam)
+  
+  const typeParam = searchParams.get('type')
   const type = TODO_TYPES.find((value) => value === typeParam)
+  
   const filters = useMemo<BacklogFilters>(
     () => ({ search: urlSearch || undefined, priority, type }),
     [priority, type, urlSearch],
