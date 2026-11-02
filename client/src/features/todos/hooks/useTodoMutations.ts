@@ -1,24 +1,16 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import * as sprintsApi from '@/api/sprints'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import * as todosApi from '@/api/todos'
-import type { Sprint, Todo, UpdateTodoRequest } from '@/types/api'
+import type { Todo, UpdateTodoRequest } from '@/types/api'
 import {
   backlogQueryKeys,
   isBacklogFilters,
   matchesBacklogFilters,
 } from '@/features/backlog/hooks/useBacklog'
+import { sprintQueryKeys } from '@/features/sprints/hooks/useSprints'
 
 export const todoQueryKeys = {
-  sprints: (projectId: string) => ['projects', projectId, 'sprints'] as const,
+  sprints: (projectId: string) => sprintQueryKeys.list(projectId),
   backlog: (projectId: string) => backlogQueryKeys.list(projectId),
-}
-
-export function useProjectSprints(projectId: string) {
-  return useQuery({
-    queryKey: todoQueryKeys.sprints(projectId),
-    queryFn: () => sprintsApi.listProjectSprints(projectId),
-    enabled: Boolean(projectId),
-  })
 }
 
 export function useUpdateTodo() {
@@ -32,7 +24,7 @@ export function useUpdateTodo() {
         queryKey: todoQueryKeys.backlog(updatedTodo.projectId),
       })
       for (const [queryKey, todos] of cachedBacklogs) {
-        const filters = queryKey[4]
+        const filters = queryKey[3]
         if (!todos || !isBacklogFilters(filters)) continue
         const remainingTodos = todos.filter((todo) => todo.id !== updatedTodo.id)
         const nextTodos =
@@ -43,9 +35,14 @@ export function useUpdateTodo() {
             : remainingTodos
         queryClient.setQueryData(queryKey, nextTodos)
       }
-      await queryClient.invalidateQueries({
-        queryKey: todoQueryKeys.sprints(updatedTodo.projectId),
-      })
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: todoQueryKeys.sprints(updatedTodo.projectId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['todos', updatedTodo.projectId],
+        }),
+      ])
     },
   })
 }
@@ -76,15 +73,10 @@ export function useDeleteTodo() {
       }
     },
     onSuccess: async (_result, { projectId }) => {
-      await queryClient.invalidateQueries({ queryKey: todoQueryKeys.sprints(projectId) })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: todoQueryKeys.sprints(projectId) }),
+        queryClient.invalidateQueries({ queryKey: ['todos', projectId] }),
+      ])
     },
   })
-}
-
-export function getEditableSprints(sprints: Sprint[] | undefined) {
-  return (
-    sprints?.filter(
-      (sprint) => sprint.status === 'planned' || sprint.status === 'active',
-    ) ?? []
-  )
 }

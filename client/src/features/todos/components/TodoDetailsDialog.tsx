@@ -29,8 +29,8 @@ import {
 import {
   getEditableSprints,
   useProjectSprints,
-  useUpdateTodo,
-} from '@/features/todos/hooks/useTodoMutations'
+} from '@/features/sprints/hooks/useSprints'
+import { useUpdateTodo } from '@/features/todos/hooks/useTodoMutations'
 import { TodoDeleteDialog } from '@/features/todos/components/TodoDeleteDialog'
 
 const fieldLabels = {

@@ -35,7 +35,7 @@ export function matchesBacklogFilters(todo: Todo, filters: BacklogFilters): bool
 
 export const backlogQueryKeys = {
   list: (projectId: string, filters: BacklogFilters = {}) =>
-    ['projects', projectId, 'todos', 'backlog', filters] as const,
+    ['todos', projectId, 'backlog', filters] as const,
 }
 
 export function useBacklog(projectId: string | undefined, filters: BacklogFilters = {}) {
@@ -63,7 +63,7 @@ export function useCreateBacklogTodo(projectId: string) {
       const cachedBacklogs = queryClient.getQueriesData<Todo[]>({ queryKey })
       let hasUnloadedBacklog = false
       for (const [cachedQueryKey, todos] of cachedBacklogs) {
-        const filters = cachedQueryKey[4]
+        const filters = cachedQueryKey[3]
         if (!todos) {
           hasUnloadedBacklog = true
           continue

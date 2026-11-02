@@ -11,7 +11,15 @@ export async function listBacklogTodos(
   projectId: string,
   filters: Omit<TodoListQuery, 'sprintId'> = {},
 ): Promise<Todo[]> {
-  const searchParams = new URLSearchParams({ sprintId: 'backlog' })
+  return listTodos(projectId, { ...filters, sprintId: 'backlog' })
+}
+
+export async function listTodos(
+  projectId: string,
+  filters: TodoListQuery,
+): Promise<Todo[]> {
+  const searchParams = new URLSearchParams()
+  if (filters.sprintId) searchParams.set('sprintId', filters.sprintId)
   if (filters.search) searchParams.set('search', filters.search)
   if (filters.priority) searchParams.set('priority', filters.priority)
   if (filters.type) searchParams.set('type', filters.type)
