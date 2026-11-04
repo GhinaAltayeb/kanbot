@@ -30,7 +30,7 @@ import {
   getEditableSprints,
   useProjectSprints,
 } from '@/features/sprints/hooks/useSprints'
-import { useUpdateTodo } from '@/features/todos/hooks/useTodoMutations'
+import { useMoveTodo, useUpdateTodo } from '@/features/todos/hooks/useTodoMutations'
 import { TodoDeleteDialog } from '@/features/todos/components/TodoDeleteDialog'
 
 const fieldLabels = {
@@ -120,6 +120,7 @@ export function TodoDetailsDialog({
     null,
   )
   const updateTodo = useUpdateTodo()
+  const moveTodo = useMoveTodo(todo?.projectId ?? '')
   const sprintsQuery = useProjectSprints(todo?.projectId ?? '')
   const editableSprints = getEditableSprints(sprintsQuery.data)
   const {
@@ -141,7 +142,7 @@ export function TodoDetailsDialog({
   }, [open, todo, reset])
 
   const requestClose = (nextOpen: boolean) => {
-    if (!nextOpen && updateTodo.isPending) return
+    if (!nextOpen && (updateTodo.isPending || moveTodo.isPending)) return
     if (!nextOpen && isDirty) {
       setDiscardOpen(true)
       return
@@ -155,12 +156,36 @@ export function TodoDetailsDialog({
     setFormError(null)
 
     try {
+      const selectedSprintId = values.sprintId === 'backlog' ? null : values.sprintId
+      const sprintChanged = selectedSprintId !== todo.sprintId
+      const updateData = getUpdateData(values)
+      if (sprintChanged) delete updateData.sprintId
+
       const savedTodo = await updateTodo.mutateAsync({
         todoId: todo.id,
-        data: getUpdateData(values),
+        data: updateData,
       })
-      reset(getDefaultValues(savedTodo))
-      onSaved?.(savedTodo)
+
+      if (
+        sprintChanged &&
+        !(await moveTodo.moveTodo({
+          todo: savedTodo,
+          targetSprintId: selectedSprintId,
+          placement: 'bottom',
+        }))
+      ) {
+        setFormError({
+          todoId: todo.id,
+          message: 'Todo details were saved, but moving it failed. Please try again.',
+        })
+        return
+      }
+
+      const finalTodo = sprintChanged
+        ? { ...savedTodo, sprintId: selectedSprintId }
+        : savedTodo
+      reset(getDefaultValues(finalTodo))
+      onSaved?.(finalTodo)
       onOpenChange(false)
     } catch (error) {
       if (error instanceof ApiError) {
@@ -190,7 +215,13 @@ export function TodoDetailsDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={requestClose}>
-        <DialogContent className="max-h-[min(90dvh,52rem)] max-w-4xl grid-rows-[auto_minmax(0,1fr)] overflow-hidden p-0">
+        <DialogContent
+          onPointerDownOutside={(event) => {
+            event.preventDefault()
+            requestClose(false)
+          }}
+          className="h-[min(90dvh,52rem)] max-w-4xl grid-rows-[auto_minmax(0,1fr)] overflow-hidden p-0"
+        >
           <DialogHeader className="border-b border-border px-6 py-5 pr-14">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-foreground px-2 py-1 font-mono text-xs font-medium text-background">
@@ -210,7 +241,7 @@ export function TodoDetailsDialog({
           {todo ? (
             <form
               onSubmit={handleSubmit(handleSave)}
-              className="flex min-h-0 flex-col overflow-y-auto"
+              className="flex min-h-0 flex-col overflow-y-auto overscroll-contain"
             >
               <div className="grid gap-6 px-6 py-5 md:grid-cols-[minmax(0,1.35fr)_minmax(16rem,0.8fr)]">
                 <div className="space-y-4">
@@ -223,6 +254,10 @@ export function TodoDetailsDialog({
                       {...register('title')}
                     />
                     <FieldError message={errors.title?.message} />
+
+                    <p className="text-xs text-muted-foreground ms-1">
+                      {title?.length ?? 0}/200 characters
+                    </p>
                   </label>
 
                   <label className="block space-y-1.5 text-sm font-medium">
@@ -352,8 +387,8 @@ export function TodoDetailsDialog({
                             {field.value === 'backlog'
                               ? 'Backlog'
                               : (editableSprints.find(
-                                  (sprint) => sprint.id === field.value,
-                                )?.name ?? 'Select sprint')}
+                                (sprint) => sprint.id === field.value,
+                              )?.name ?? 'Select sprint')}
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="backlog">Backlog</SelectItem>
@@ -396,10 +431,6 @@ export function TodoDetailsDialog({
                     />
                     <FieldError message={errors.dueDate?.message} />
                   </label>
-
-                  <p className="text-xs text-muted-foreground">
-                    {title?.length ?? 0}/200 characters
-                  </p>
                 </div>
               </div>
 
@@ -408,7 +439,7 @@ export function TodoDetailsDialog({
                   type="button"
                   variant="destructive"
                   onClick={() => setDeleteOpen(true)}
-                  disabled={updateTodo.isPending}
+                  disabled={updateTodo.isPending || moveTodo.isPending}
                 >
                   Delete
                 </Button>
@@ -417,12 +448,15 @@ export function TodoDetailsDialog({
                     type="button"
                     variant="outline"
                     onClick={() => requestClose(false)}
-                    disabled={updateTodo.isPending}
+                    disabled={updateTodo.isPending || moveTodo.isPending}
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={updateTodo.isPending}>
-                    {updateTodo.isPending ? 'Saving…' : 'Save'}
+                  <Button
+                    type="submit"
+                    disabled={updateTodo.isPending || moveTodo.isPending}
+                  >
+                    {updateTodo.isPending || moveTodo.isPending ? 'Saving…' : 'Save'}
                   </Button>
                 </div>
               </footer>

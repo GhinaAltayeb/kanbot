@@ -1,18 +1,73 @@
-import { MoreHorizontal } from 'lucide-react'
-import type { Todo } from '@/types/api'
+import { GripVertical, MoreHorizontal } from 'lucide-react'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import type { Sprint, Todo } from '@/types/api'
 import { PointsBadge } from '@/features/todos/components/PointsBadge'
 import { PriorityBadge } from '@/features/todos/components/PriorityBadge'
 import { TypeIcon } from '@/features/todos/components/TypeIcon'
 
 interface TodoRowProps {
   todo: Todo
+  sprints: Sprint[]
   onSelect: (todo: Todo) => void
-  onDelete?: (todo: Todo) => void
+  onDelete: (todo: Todo) => void
+  onMoveTodo: (
+    todo: Todo,
+    targetSprintId: string | null,
+    placement: 'up' | 'down' | 'top' | 'bottom',
+  ) => void
+  dragDisabled?: boolean
 }
 
-export function TodoRow({ todo, onSelect, onDelete }: TodoRowProps) {
+export function TodoRow({
+  todo,
+  sprints,
+  onSelect,
+  onDelete,
+  onMoveTodo,
+  dragDisabled = false,
+}: TodoRowProps) {
+  const {
+    attributes,
+    isDragging,
+    listeners,
+    setActivatorNodeRef,
+    setNodeRef,
+    transform,
+    transition,
+  } = useSortable({
+    id: todo.id,
+    disabled: dragDisabled,
+    data: { type: 'todo', todo, sprintId: todo.sprintId },
+  })
   return (
-    <li className="flex items-center gap-2 px-2 sm:px-4">
+    <li
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.35 : undefined,
+      }}
+      className="flex items-center gap-2 px-2 sm:px-4"
+    >
+      <button
+        ref={setActivatorNodeRef}
+        type="button"
+        disabled={dragDisabled}
+        aria-label={`Move ${todo.key}`}
+        className="flex size-8 shrink-0 touch-none items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical aria-hidden="true" className="size-4" />
+      </button>
       <button
         type="button"
         onClick={() => onSelect(todo)}
@@ -41,28 +96,67 @@ export function TodoRow({ todo, onSelect, onDelete }: TodoRowProps) {
         <PriorityBadge priority={todo.priority} />
         <PointsBadge points={todo.storyPoints} />
       </button>
-      {onDelete ? (
-        <details className="relative shrink-0">
-          <summary
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
             aria-label={`Actions for ${todo.key}`}
-            className="flex size-8 cursor-pointer list-none items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             <MoreHorizontal aria-hidden="true" className="size-4" />
-          </summary>
-          <div className="absolute right-0 top-full z-10 mt-1 min-w-36 rounded-lg border border-border bg-popover p-1 shadow-lg">
-            <button
-              type="button"
-              className="w-full rounded-md px-3 py-2 text-left text-sm text-destructive outline-none hover:bg-danger-soft focus-visible:bg-danger-soft"
-              onClick={(event) => {
-                event.currentTarget.closest('details')?.removeAttribute('open')
-                onDelete(todo)
-              }}
-            >
-              Delete todo
-            </button>
-          </div>
-        </details>
-      ) : null}
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem onSelect={() => onMoveTodo(todo, todo.sprintId, 'up')}>
+            Move up
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onMoveTodo(todo, todo.sprintId, 'down')}>
+            Move down
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          {sprints
+            .filter((sprint) => sprint.status === 'planned' || sprint.status === 'active')
+            .map((sprint) => (
+              <DropdownMenuItem
+                key={sprint.id}
+                disabled={todo.sprintId === sprint.id}
+                onSelect={() => onMoveTodo(todo, sprint.id, 'bottom')}
+              >
+                Move to {sprint.name}
+              </DropdownMenuItem>
+            ))}
+          <DropdownMenuItem
+            disabled={todo.sprintId === null}
+            onSelect={() => onMoveTodo(todo, null, 'bottom')}
+          >
+            Move to backlog
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            className="text-destructive data-[highlighted]:bg-danger-soft data-[highlighted]:text-destructive"
+            onSelect={() => onDelete(todo)}
+          >
+            Delete todo
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </li>
+  )
+}
+
+export function TodoDragPreview({ todo }: { todo: Todo }) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-lg">
+      <GripVertical aria-hidden="true" className="size-4 text-muted-foreground" />
+      <span className="font-mono text-xs font-medium text-muted-foreground">
+        {todo.key}
+      </span>
+      <span className="max-w-80 truncate text-sm font-medium text-foreground">
+        {todo.title}
+      </span>
+      <TypeIcon type={todo.type} />
+      <PriorityBadge priority={todo.priority} />
+      <PointsBadge points={todo.storyPoints} />
+    </div>
   )
 }

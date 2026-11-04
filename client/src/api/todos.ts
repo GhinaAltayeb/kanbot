@@ -1,6 +1,7 @@
 import { request } from '@/api/client'
 import type {
   CreateTodoRequest,
+  MoveTodoRequest,
   Todo,
   TodoListQuery,
   TodoListResponse,
@@ -47,6 +48,15 @@ export async function updateTodo(todoId: string, data: UpdateTodoRequest): Promi
   const response = await request<{ todo: Todo }>(
     'PATCH',
     `/todos/${encodeURIComponent(todoId)}`,
+    data,
+  )
+  return response.todo
+}
+
+export async function moveTodo(todoId: string, data: MoveTodoRequest): Promise<Todo> {
+  const response = await request<{ todo: Todo }>(
+    'POST',
+    `/todos/${encodeURIComponent(todoId)}/move`,
     data,
   )
   return response.todo
