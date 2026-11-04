@@ -44,6 +44,9 @@ export function useUpdateTodo() {
         queryClient.invalidateQueries({
           queryKey: ['todos', updatedTodo.projectId],
         }),
+        ...(updatedTodo.sprintId
+          ? [queryClient.invalidateQueries({ queryKey: ['board', updatedTodo.sprintId] })]
+          : []),
       ])
     },
   })
@@ -139,10 +142,18 @@ export function useMoveTodo(projectId: string) {
         tone: 'error',
       })
     },
-    onSettled: async () => {
+    onSettled: async (_result, _error, { todo, targetSprintId }) => {
+      const affectedSprintIds = new Set(
+        [todo.sprintId, targetSprintId].filter((sprintId): sprintId is string =>
+          Boolean(sprintId),
+        ),
+      )
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['todos', projectId] }),
         queryClient.invalidateQueries({ queryKey: sprintQueryKeys.list(projectId) }),
+        ...[...affectedSprintIds].map((sprintId) =>
+          queryClient.invalidateQueries({ queryKey: ['board', sprintId] }),
+        ),
       ])
     },
   })
