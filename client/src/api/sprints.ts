@@ -4,7 +4,6 @@ import type {
   Sprint,
   SprintListResponse,
   StartSprintRequest,
-  Todo,
   UpdateSprintRequest,
 } from '@/types/api'
 
@@ -14,14 +13,6 @@ export async function listProjectSprints(projectId: string): Promise<Sprint[]> {
     `/projects/${encodeURIComponent(projectId)}/sprints`,
   )
   return response.sprints
-}
-
-export async function listSprintTodos(projectId: string, sprintId: string) {
-  const response = await request<{ todos: Todo[] }>(
-    'GET',
-    `/projects/${encodeURIComponent(projectId)}/todos?sprintId=${encodeURIComponent(sprintId)}`,
-  )
-  return response.todos
 }
 
 export async function createSprint(

@@ -38,8 +38,8 @@ export function BacklogFilters({
           value={searchValue}
           maxLength={100}
           onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="Search key, title, description, labels"
-          aria-label="Search backlog"
+          placeholder="Search todos by key, title, description, or label"
+          aria-label="Search todos"
           className="pl-9"
         />
       </label>

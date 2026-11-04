@@ -16,7 +16,11 @@ import { Spinner } from '@/components/Spinner'
 import { TodoRow } from '@/features/todos/components/TodoRow'
 import { SprintFormDialog } from '@/features/sprints/components/SprintFormDialog'
 import { StartSprintDialog } from '@/features/sprints/components/StartSprintDialog'
-import { useDeleteSprint, useSprintTodos } from '@/features/sprints/hooks/useSprints'
+import {
+  useDeleteSprint,
+  useSprintTodos,
+  type SprintTodoFilters,
+} from '@/features/sprints/hooks/useSprints'
 import type { Sprint, Todo } from '@/types/api'
 
 function formatDate(date: string | null) {
@@ -35,6 +39,9 @@ interface PlannedSprintSectionProps {
   hasActiveSprint: boolean
   sprintsReady: boolean
   dragDisabled: boolean
+  filters: SprintTodoFilters
+  hasFilters: boolean
+  onClearFilters: () => void
   onTodoSelect: (todo: Todo) => void
   onTodoDelete: (todo: Todo) => void
   onMoveTodo: (
@@ -52,6 +59,9 @@ export function PlannedSprintSection({
   hasActiveSprint,
   sprintsReady,
   dragDisabled,
+  filters,
+  hasFilters,
+  onClearFilters,
   onTodoSelect,
   onTodoDelete,
   onMoveTodo,
@@ -62,7 +72,7 @@ export function PlannedSprintSection({
   const [startOpen, setStartOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
-  const sprintTodos = useSprintTodos(projectId, sprint.id)
+  const sprintTodos = useSprintTodos(projectId, sprint.id, filters)
   const { isOver, setNodeRef } = useDroppable({
     id: `list:sprint:${sprint.id}`,
     data: { type: 'list', sprintId: sprint.id },
@@ -217,10 +227,22 @@ export function PlannedSprintSection({
                   </Button>
                 </div>
               ) : todos.length === 0 ? (
-                <EmptyState
-                  title="No todos in this sprint"
-                  description="Todos added to this sprint will appear here."
-                />
+                hasFilters ? (
+                  <EmptyState
+                    title="No todos match your filters"
+                    description={`No todos in ${sprint.name} match the current search and filters.`}
+                    action={
+                      <Button type="button" variant="outline" onClick={onClearFilters}>
+                        Clear filters
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <EmptyState
+                    title="No todos in this sprint"
+                    description="Todos added to this sprint will appear here."
+                  />
+                )
               ) : (
                 <ul
                   aria-label={`${sprint.name} todos`}

@@ -5,17 +5,23 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import * as sprintsApi from '@/api/sprints'
+import * as todosApi from '@/api/todos'
 import type {
   CreateSprintRequest,
   Sprint,
   StartSprintRequest,
+  TodoListQuery,
   UpdateSprintRequest,
 } from '@/types/api'
 
+export type SprintTodoFilters = Pick<TodoListQuery, 'search' | 'priority' | 'type'>
+
 export const sprintQueryKeys = {
   list: (projectId: string) => ['sprints', projectId] as const,
-  todos: (projectId: string, sprintId: string) =>
-    ['todos', projectId, 'sprint', sprintId] as const,
+  todos: (projectId: string, sprintId: string, filters?: SprintTodoFilters) =>
+    filters
+      ? (['todos', projectId, 'sprint', sprintId, filters] as const)
+      : (['todos', projectId, 'sprint', sprintId] as const),
 }
 
 export function useProjectSprints(projectId: string | undefined) {
@@ -29,11 +35,16 @@ export function useProjectSprints(projectId: string | undefined) {
   })
 }
 
-export function useSprintTodos(projectId: string, sprintId: string) {
+export function useSprintTodos(
+  projectId: string,
+  sprintId: string,
+  filters: SprintTodoFilters = {},
+) {
   return useQuery({
-    queryKey: sprintQueryKeys.todos(projectId, sprintId),
-    queryFn: () => sprintsApi.listSprintTodos(projectId, sprintId),
+    queryKey: sprintQueryKeys.todos(projectId, sprintId, filters),
+    queryFn: () => todosApi.listTodos(projectId, { ...filters, sprintId }),
     enabled: Boolean(projectId && sprintId),
+    placeholderData: (previousTodos) => previousTodos,
   })
 }
 

@@ -108,7 +108,7 @@ export function useBacklogDnd({
       const targetQueryKey =
         targetSprintId === null
           ? backlogQueryKeys.list(projectId, filters)
-          : sprintQueryKeys.todos(projectId, targetSprintId)
+          : sprintQueryKeys.todos(projectId, targetSprintId, filters)
       const targetTodos = queryClient.getQueryData<Todo[]>(targetQueryKey) ?? []
       const remainingTodos = targetTodos.filter((todo) => todo.id !== activeData.todo.id)
       let position = remainingTodos.length

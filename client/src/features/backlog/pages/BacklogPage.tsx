@@ -147,6 +147,9 @@ export function BacklogPage() {
             }
             sprintsReady={sprintsQuery.isSuccess}
             dragDisabled={draggingDisabled}
+            filters={backlogFilters.filters}
+            hasFilters={backlogFilters.hasFilters}
+            onClearFilters={backlogFilters.clearFilters}
             onTodoSelect={setSelectedTodo}
             onTodoDelete={openDeleteDialog}
             onMoveTodo={backlogDnd.onMoveTodo}
