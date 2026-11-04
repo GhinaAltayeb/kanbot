@@ -1,6 +1,16 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import * as sprintsApi from '@/api/sprints'
-import type { CreateSprintRequest, Sprint, UpdateSprintRequest } from '@/types/api'
+import type {
+  CreateSprintRequest,
+  Sprint,
+  StartSprintRequest,
+  UpdateSprintRequest,
+} from '@/types/api'
 
 export const sprintQueryKeys = {
   list: (projectId: string) => ['sprints', projectId] as const,
@@ -23,16 +33,24 @@ export function useSprintTodos(projectId: string, sprintId: string) {
   return useQuery({
     queryKey: sprintQueryKeys.todos(projectId, sprintId),
     queryFn: () => sprintsApi.listSprintTodos(projectId, sprintId),
+    enabled: Boolean(projectId && sprintId),
   })
 }
 
-function invalidateProjectSprintData(
-  queryClient: ReturnType<typeof useQueryClient>,
-  projectId: string,
-) {
+function invalidateProjectSprints(queryClient: QueryClient, projectId: string) {
+  return queryClient.invalidateQueries({
+    queryKey: sprintQueryKeys.list(projectId),
+  })
+}
+
+function invalidateProjectTodos(queryClient: QueryClient, projectId: string) {
+  return queryClient.invalidateQueries({ queryKey: ['todos', projectId] })
+}
+
+function invalidateProjectSprintAndTodoData(queryClient: QueryClient, projectId: string) {
   return Promise.all([
-    queryClient.invalidateQueries({ queryKey: sprintQueryKeys.list(projectId) }),
-    queryClient.invalidateQueries({ queryKey: ['todos', projectId] }),
+    invalidateProjectSprints(queryClient, projectId),
+    invalidateProjectTodos(queryClient, projectId),
   ])
 }
 
@@ -41,7 +59,7 @@ export function useCreateSprint(projectId: string) {
 
   return useMutation({
     mutationFn: (data: CreateSprintRequest) => sprintsApi.createSprint(projectId, data),
-    onSuccess: () => invalidateProjectSprintData(queryClient, projectId),
+    onSuccess: () => invalidateProjectSprintAndTodoData(queryClient, projectId),
   })
 }
 
@@ -57,7 +75,7 @@ export function useUpdateSprint(projectId: string) {
           sprint.id === updatedSprint.id ? updatedSprint : sprint,
         ),
       )
-      return invalidateProjectSprintData(queryClient, projectId)
+      return invalidateProjectSprints(queryClient, projectId)
     },
   })
 }
@@ -74,8 +92,25 @@ export function useDeleteSprint(projectId: string) {
       queryClient.removeQueries({
         queryKey: sprintQueryKeys.todos(projectId, sprintId),
       })
-      return invalidateProjectSprintData(queryClient, projectId)
+      return invalidateProjectSprintAndTodoData(queryClient, projectId)
     },
+  })
+}
+
+export function useStartSprint(projectId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ sprintId, data }: { sprintId: string; data: StartSprintRequest }) =>
+      sprintsApi.startSprint(sprintId, data),
+    onSuccess: (startedSprint) => {
+      queryClient.setQueryData<Sprint[]>(sprintQueryKeys.list(projectId), (sprints) =>
+        sprints?.map((sprint) =>
+          sprint.id === startedSprint.id ? startedSprint : sprint,
+        ),
+      )
+    },
+    onSettled: () => invalidateProjectSprints(queryClient, projectId),
   })
 }
 

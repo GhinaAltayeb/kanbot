@@ -1,5 +1,8 @@
 import { useState } from 'react'
-import { CalendarDays, ChevronDown, Pencil, Trash2 } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { useDroppable } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CalendarDays, ChevronDown, Pencil, Play, Trash2 } from 'lucide-react'
 import { EmptyState } from '@/components/EmptyState'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,6 +15,7 @@ import {
 import { Spinner } from '@/components/Spinner'
 import { TodoRow } from '@/features/todos/components/TodoRow'
 import { SprintFormDialog } from '@/features/sprints/components/SprintFormDialog'
+import { StartSprintDialog } from '@/features/sprints/components/StartSprintDialog'
 import { useDeleteSprint, useSprintTodos } from '@/features/sprints/hooks/useSprints'
 import type { Sprint, Todo } from '@/types/api'
 
@@ -27,22 +31,43 @@ interface PlannedSprintSectionProps {
   projectId: string
   sprint: Sprint
   defaultName: string
+  sprints: Sprint[]
+  hasActiveSprint: boolean
+  sprintsReady: boolean
+  dragDisabled: boolean
   onTodoSelect: (todo: Todo) => void
   onTodoDelete: (todo: Todo) => void
+  onMoveTodo: (
+    todo: Todo,
+    targetSprintId: string | null,
+    placement: 'up' | 'down' | 'top' | 'bottom',
+  ) => void
 }
 
 export function PlannedSprintSection({
   projectId,
   sprint,
   defaultName,
+  sprints,
+  hasActiveSprint,
+  sprintsReady,
+  dragDisabled,
   onTodoSelect,
   onTodoDelete,
+  onMoveTodo,
 }: PlannedSprintSectionProps) {
+  const navigate = useNavigate()
   const [expanded, setExpanded] = useState(true)
   const [editOpen, setEditOpen] = useState(false)
+  const [startOpen, setStartOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const sprintTodos = useSprintTodos(projectId, sprint.id)
+  const { isOver, setNodeRef } = useDroppable({
+    id: `list:sprint:${sprint.id}`,
+    data: { type: 'list', sprintId: sprint.id },
+    disabled: dragDisabled || !expanded || sprintTodos.isPending || sprintTodos.isError,
+  })
   const deleteSprint = useDeleteSprint(projectId)
   const todos = sprintTodos.data ?? []
   const totalPoints = todos.reduce((total, todo) => total + (todo.storyPoints ?? 0), 0)
@@ -50,6 +75,11 @@ export function PlannedSprintSection({
   const endDate = formatDate(sprint.endDate)
   const dateRange =
     startDate && endDate ? `${startDate} – ${endDate}` : (startDate ?? endDate)
+  const startBlockedReason = hasActiveSprint
+    ? 'An active sprint already exists. Complete it before starting another.'
+    : !sprintsReady
+      ? 'Sprint data must load before starting a sprint.'
+      : undefined
 
   const handleDelete = async () => {
     setDeleteError(null)
@@ -111,6 +141,20 @@ export function PlannedSprintSection({
           <div className="flex shrink-0 items-center gap-1">
             <Button
               type="button"
+              size="sm"
+              disabled={Boolean(startBlockedReason)}
+              title={startBlockedReason}
+              aria-label={`Start ${sprint.name}`}
+              aria-describedby={
+                startBlockedReason ? `start-sprint-${sprint.id}-reason` : undefined
+              }
+              onClick={() => setStartOpen(true)}
+            >
+              <Play aria-hidden="true" />
+              <span className="hidden sm:inline">Start sprint</span>
+            </Button>
+            <Button
+              type="button"
               variant="outline"
               size="sm"
               aria-label={`Edit ${sprint.name}`}
@@ -131,49 +175,71 @@ export function PlannedSprintSection({
             </Button>
           </div>
         </div>
+        {startBlockedReason ? (
+          <p
+            id={`start-sprint-${sprint.id}-reason`}
+            className="px-4 pb-3 text-xs text-muted-foreground"
+          >
+            {startBlockedReason}
+          </p>
+        ) : null}
 
         {expanded ? (
-          <div className="border-t border-border">
-            {sprintTodos.isPending ? (
-              <div className="flex justify-center px-4 py-6">
-                <Spinner label={`Loading ${sprint.name}`} />
-              </div>
-            ) : sprintTodos.isError ? (
-              <div
-                role="alert"
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-5"
-              >
-                <p className="text-sm text-destructive">
-                  {sprintTodos.error instanceof Error
-                    ? sprintTodos.error.message
-                    : `Unable to load ${sprint.name}.`}
-                </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void sprintTodos.refetch()}
+          <div
+            ref={setNodeRef}
+            className={`min-h-24 border-t border-border ${isOver ? 'bg-primary-soft' : ''}`}
+          >
+            <SortableContext
+              items={todos.map((todo) => todo.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              {sprintTodos.isPending ? (
+                <div className="flex justify-center px-4 py-6">
+                  <Spinner label={`Loading ${sprint.name}`} />
+                </div>
+              ) : sprintTodos.isError ? (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-5"
                 >
-                  Try again
-                </Button>
-              </div>
-            ) : todos.length === 0 ? (
-              <EmptyState
-                title="No todos in this sprint"
-                description="Todos added to this sprint will appear here."
-              />
-            ) : (
-              <ul aria-label={`${sprint.name} todos`} className="divide-y divide-border">
-                {todos.map((todo) => (
-                  <TodoRow
-                    key={todo.id}
-                    todo={todo}
-                    onSelect={onTodoSelect}
-                    onDelete={onTodoDelete}
-                  />
-                ))}
-              </ul>
-            )}
+                  <p className="text-sm text-destructive">
+                    {sprintTodos.error instanceof Error
+                      ? sprintTodos.error.message
+                      : `Unable to load ${sprint.name}.`}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void sprintTodos.refetch()}
+                  >
+                    Try again
+                  </Button>
+                </div>
+              ) : todos.length === 0 ? (
+                <EmptyState
+                  title="No todos in this sprint"
+                  description="Todos added to this sprint will appear here."
+                />
+              ) : (
+                <ul
+                  aria-label={`${sprint.name} todos`}
+                  className="divide-y divide-border"
+                >
+                  {todos.map((todo) => (
+                    <TodoRow
+                      key={todo.id}
+                      todo={todo}
+                      sprints={sprints}
+                      dragDisabled={dragDisabled}
+                      onSelect={onTodoSelect}
+                      onDelete={onTodoDelete}
+                      onMoveTodo={onMoveTodo}
+                    />
+                  ))}
+                </ul>
+              )}
+            </SortableContext>
           </div>
         ) : null}
       </section>
@@ -184,6 +250,14 @@ export function PlannedSprintSection({
         sprint={sprint}
         defaultName={defaultName}
         onOpenChange={setEditOpen}
+      />
+
+      <StartSprintDialog
+        projectId={projectId}
+        sprint={sprint}
+        open={startOpen}
+        onOpenChange={setStartOpen}
+        onStarted={() => navigate(`/projects/${projectId}/board`)}
       />
 
       <Dialog

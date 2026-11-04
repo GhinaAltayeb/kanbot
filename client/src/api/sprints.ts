@@ -3,6 +3,7 @@ import type {
   CreateSprintRequest,
   Sprint,
   SprintListResponse,
+  StartSprintRequest,
   Todo,
   UpdateSprintRequest,
 } from '@/types/api'
@@ -49,4 +50,16 @@ export async function updateSprint(
 
 export async function deleteSprint(sprintId: string): Promise<void> {
   await request<void>('DELETE', `/sprints/${encodeURIComponent(sprintId)}`)
+}
+
+export async function startSprint(
+  sprintId: string,
+  data: StartSprintRequest,
+): Promise<Sprint> {
+  const response = await request<{ sprint: Sprint }>(
+    'POST',
+    `/sprints/${encodeURIComponent(sprintId)}/start`,
+    data,
+  )
+  return response.sprint
 }

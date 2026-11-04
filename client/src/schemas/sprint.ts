@@ -18,3 +18,20 @@ export const sprintFormSchema = z
   })
 
 export type SprintFormValues = z.infer<typeof sprintFormSchema>
+
+export const startSprintSchema = z
+  .object({
+    startDate: z.iso.date(),
+    endDate: z.iso.date(),
+  })
+  .superRefine((values, context) => {
+    if (values.endDate < values.startDate) {
+      context.addIssue({
+        code: 'custom',
+        path: ['endDate'],
+        message: 'End date must be on or after the start date.',
+      })
+    }
+  })
+
+export type StartSprintFormValues = z.infer<typeof startSprintSchema>
