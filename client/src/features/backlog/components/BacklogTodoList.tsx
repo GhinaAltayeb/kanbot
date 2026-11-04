@@ -1,19 +1,29 @@
-import { ListTodo, Search, Sparkles } from 'lucide-react'
+import { useState } from 'react'
+import { ChevronDown, ListTodo, Search, Sparkles } from 'lucide-react'
+import { useDroppable } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { EmptyState } from '@/components/EmptyState'
 import { Button } from '@/components/ui/button'
 import { TodoRow } from '@/features/todos/components/TodoRow'
-import type { Todo } from '@/types/api'
+import type { Sprint, Todo } from '@/types/api'
 import type { useBacklog } from '@/features/backlog/hooks/useBacklog'
 
 type BacklogQuery = ReturnType<typeof useBacklog>
 
 interface BacklogTodoListProps {
   query: BacklogQuery
+  sprints: Sprint[]
   hasFilters: boolean
   onClearFilters: () => void
   onCreateTodo: () => void
   onTodoSelect: (todo: Todo) => void
   onTodoDelete: (todo: Todo) => void
+  onMoveTodo: (
+    todo: Todo,
+    targetSprintId: string | null,
+    placement: 'up' | 'down' | 'top' | 'bottom',
+  ) => void
+  dragDisabled: boolean
 }
 
 function BacklogLoadingSkeleton() {
@@ -107,38 +117,88 @@ function EmptyBacklog({
 
 export function BacklogTodoList({
   query,
+  sprints,
   hasFilters,
   onClearFilters,
   onCreateTodo,
   onTodoSelect,
   onTodoDelete,
+  onMoveTodo,
+  dragDisabled,
 }: BacklogTodoListProps) {
+  const [expanded, setExpanded] = useState(true)
+  const { isOver, setNodeRef } = useDroppable({
+    id: 'list:backlog',
+    data: { type: 'list', sprintId: null },
+    disabled: dragDisabled || query.isPending || query.isError,
+  })
+
   if (query.isPending) return <BacklogLoadingSkeleton />
   if (query.isError) return <BacklogError query={query} />
 
   const todos = query.data ?? []
-  if (todos.length === 0) {
-    return (
-      <EmptyBacklog
-        hasFilters={hasFilters}
-        onClearFilters={onClearFilters}
-        onCreateTodo={onCreateTodo}
-      />
-    )
-  }
+  const totalPoints = todos.reduce((total, todo) => total + (todo.storyPoints ?? 0), 0)
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <ul aria-label="Backlog todos" className="divide-y divide-border">
-        {todos.map((todo) => (
-          <TodoRow
-            key={todo.id}
-            todo={todo}
-            onSelect={onTodoSelect}
-            onDelete={onTodoDelete}
-          />
-        ))}
-      </ul>
+    <div
+      ref={setNodeRef}
+      className={`overflow-hidden rounded-xl border border-border bg-card ${
+        isOver ? 'ring-2 ring-ring' : ''
+      }`}
+    >
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls="backlog-todos-content"
+        onClick={() => setExpanded((current) => !current)}
+        className="flex w-full items-center gap-3 bg-background-subtle px-4 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring"
+      >
+        <ChevronDown
+          aria-hidden="true"
+          className={`size-4 shrink-0 text-muted-foreground transition-transform ${
+            expanded ? '' : '-rotate-90'
+          }`}
+        />
+        <span className="text-sm font-semibold text-foreground">Backlog</span>
+        <span className="text-xs text-muted-foreground">
+          {todos.length} {todos.length === 1 ? 'todo' : 'todos'} · {totalPoints}{' '}
+          {totalPoints === 1 ? 'pt' : 'pts'}
+        </span>
+      </button>
+
+      {expanded ? (
+        <div
+          id="backlog-todos-content"
+          className={`min-h-24 border-t border-border ${isOver ? 'bg-primary-soft' : ''}`}
+        >
+          <SortableContext
+            items={todos.map((todo) => todo.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            {todos.length > 0 ? (
+              <ul aria-label="Backlog todos" className="divide-y divide-border">
+                {todos.map((todo) => (
+                  <TodoRow
+                    key={todo.id}
+                    todo={todo}
+                    sprints={sprints}
+                    dragDisabled={dragDisabled}
+                    onSelect={onTodoSelect}
+                    onDelete={onTodoDelete}
+                    onMoveTodo={onMoveTodo}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <EmptyBacklog
+                hasFilters={hasFilters}
+                onClearFilters={onClearFilters}
+                onCreateTodo={onCreateTodo}
+              />
+            )}
+          </SortableContext>
+        </div>
+      ) : null}
     </div>
   )
 }
