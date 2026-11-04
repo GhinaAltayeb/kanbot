@@ -1,7 +1,9 @@
 import { request } from '@/api/client'
 import type {
   CreateSprintRequest,
+  CompleteSprintRequest,
   Sprint,
+  SprintBoardResponse,
   SprintListResponse,
   StartSprintRequest,
   UpdateSprintRequest,
@@ -13,6 +15,33 @@ export async function listProjectSprints(projectId: string): Promise<Sprint[]> {
     `/projects/${encodeURIComponent(projectId)}/sprints`,
   )
   return response.sprints
+}
+
+export async function getSprintBoard(sprintId: string): Promise<SprintBoardResponse> {
+  return request<SprintBoardResponse>(
+    'GET',
+    `/sprints/${encodeURIComponent(sprintId)}/todos`,
+  )
+}
+
+export async function getSprint(sprintId: string): Promise<Sprint> {
+  const response = await request<{ sprint: Sprint }>(
+    'GET',
+    `/sprints/${encodeURIComponent(sprintId)}`,
+  )
+  return response.sprint
+}
+
+export async function completeSprint(
+  sprintId: string,
+  data: CompleteSprintRequest,
+): Promise<Sprint> {
+  const response = await request<{ sprint: Sprint }>(
+    'POST',
+    `/sprints/${encodeURIComponent(sprintId)}/complete`,
+    data,
+  )
+  return response.sprint
 }
 
 export async function createSprint(
