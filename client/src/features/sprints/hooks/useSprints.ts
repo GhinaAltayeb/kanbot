@@ -6,7 +6,9 @@ import {
 } from '@tanstack/react-query'
 import * as sprintsApi from '@/api/sprints'
 import * as todosApi from '@/api/todos'
+import { projectQueryKeys } from '@/features/projects/hooks/useProjects'
 import type {
+  CompleteSprintRequest,
   CreateSprintRequest,
   Sprint,
   StartSprintRequest,
@@ -18,10 +20,22 @@ export type SprintTodoFilters = Pick<TodoListQuery, 'search' | 'priority' | 'typ
 
 export const sprintQueryKeys = {
   list: (projectId: string) => ['sprints', projectId] as const,
+  detail: (sprintId: string) => ['sprint', sprintId] as const,
   todos: (projectId: string, sprintId: string, filters?: SprintTodoFilters) =>
     filters
       ? (['todos', projectId, 'sprint', sprintId, filters] as const)
       : (['todos', projectId, 'sprint', sprintId] as const),
+}
+
+export function useSprint(sprintId: string | undefined) {
+  return useQuery({
+    queryKey: sprintQueryKeys.detail(sprintId ?? ''),
+    queryFn: () => {
+      if (!sprintId) throw new Error('A sprint id is required to load sprint details.')
+      return sprintsApi.getSprint(sprintId)
+    },
+    enabled: Boolean(sprintId),
+  })
 }
 
 export function useProjectSprints(projectId: string | undefined) {
@@ -122,6 +136,33 @@ export function useStartSprint(projectId: string) {
       )
     },
     onSettled: () => invalidateProjectSprints(queryClient, projectId),
+  })
+}
+
+export function useCompleteSprint(projectId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({
+      sprintId,
+      data,
+    }: {
+      sprintId: string
+      data: CompleteSprintRequest
+    }) => sprintsApi.completeSprint(sprintId, data),
+    onSuccess: (completedSprint) => {
+      queryClient.setQueryData(sprintQueryKeys.detail(completedSprint.id), completedSprint)
+    },
+    onSettled: async (_result, _error, { sprintId }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: sprintQueryKeys.list(projectId) }),
+        queryClient.invalidateQueries({ queryKey: ['board', sprintId] }),
+        queryClient.invalidateQueries({ queryKey: ['todos', projectId] }),
+        queryClient.invalidateQueries({
+          queryKey: projectQueryKeys.detail(projectId),
+        }),
+      ])
+    },
   })
 }
 
