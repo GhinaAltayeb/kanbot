@@ -1,27 +1,12 @@
-import { useState } from 'react'
-import {
-  Sparkles,
-  FolderKanban,
-  LayoutDashboard,
-  ListTodo,
-  LogOut,
-} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { FolderKanban, LayoutDashboard, ListTodo, LogOut, Sparkle } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
+import { AiAssistantDrawer } from '@/features/ai/components/AiAssistantDrawer'
+import { useAiChatStore } from '@/features/ai/ai-chat-store'
+import { useAiStatus } from '@/features/ai/hooks/useAi'
 import { useAuthStore } from '@/features/auth/auth-store'
 import { useProject, useProjects } from '@/features/projects/hooks/useProjects'
 import kanbotLogo from '@/assets/kanbot-logo.svg'
@@ -40,10 +25,16 @@ export function AppShell() {
   const queryClient = useQueryClient()
   const user = useAuthStore((state) => state.user)
   const logout = useAuthStore((state) => state.logout)
+  const setChatProjectId = useAiChatStore((state) => state.setProjectId)
+  const aiStatusQuery = useAiStatus()
   const projectsQuery = useProjects()
   const projectQuery = useProject(projectId)
   const selectedProject =
     projectQuery.data ?? projectsQuery.data?.find((project) => project.id === projectId)
+
+  useEffect(() => {
+    setChatProjectId(projectId ?? null)
+  }, [projectId, setChatProjectId])
 
   const pageTitle =
     location.pathname === '/projects'
@@ -63,7 +54,7 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-svh bg-background text-foreground">
-      <aside className="flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground">
+      <aside className="fixed inset-y-0 left-0 z-30 flex h-svh w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground">
         <NavLink to="/projects" aria-label="Kanbot home" className="mb-8 inline-flex">
           <img src={kanbotLogo} alt="Kanbot" className="h-auto w-36" />
         </NavLink>
@@ -82,9 +73,7 @@ export function AppShell() {
           <SelectTrigger id="project-switcher" aria-label="Select project">
             <span className="flex min-w-0 items-center gap-2">
               <FolderKanban aria-hidden="true" className="size-4 shrink-0 text-primary" />
-              <span className="truncate">
-                {selectedProject?.name ?? 'All projects'}
-              </span>
+              <span className="truncate">{selectedProject?.name ?? 'All projects'}</span>
             </span>
           </SelectTrigger>
           <SelectContent>
@@ -166,11 +155,16 @@ export function AppShell() {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="ml-64 flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-6">
           <h1 className="text-lg font-semibold">{pageTitle}</h1>
-          <Button type="button" variant="outline" onClick={() => setAssistantOpen(true)}>
-            <Sparkles aria-hidden="true" className="size-4" />
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setAssistantOpen(true)}
+            disabled={!projectId}
+          >
+            <Sparkle aria-hidden="true" className="size-4 " />
             Ask AI
           </Button>
         </header>
@@ -179,17 +173,15 @@ export function AppShell() {
         </main>
       </div>
 
-      <Dialog open={assistantOpen} onOpenChange={setAssistantOpen}>
-        <DialogContent className="inset-y-0 right-0 left-auto h-dvh w-[min(100vw,28rem)] max-w-none translate-x-0 translate-y-0 rounded-none border-y-0 border-r-0">
-          <DialogHeader>
-            <DialogTitle>AI assistant</DialogTitle>
-            <DialogDescription>
-              Ask questions about your project and backlog.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="min-h-64 flex-1" />
-        </DialogContent>
-      </Dialog>
+      {projectId ? (
+        <AiAssistantDrawer
+          key={projectId}
+          open={assistantOpen}
+          onOpenChange={setAssistantOpen}
+          projectId={projectId}
+          isMock={aiStatusQuery.data?.mode === 'mock'}
+        />
+      ) : null}
     </div>
   )
 }
