@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
-import { CalendarPlus } from 'lucide-react'
+import { CalendarPlus, Sparkles } from 'lucide-react'
 import { useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { GenerateTodosDialog } from '@/features/ai/components/GenerateTodosDialog'
+import { PlanSprintDialog } from '@/features/ai/components/PlanSprintDialog'
 import { BacklogFilters } from '@/features/backlog/components/BacklogFilters'
 import { BacklogTodoList } from '@/features/backlog/components/BacklogTodoList'
 import { QuickCreateTodo } from '@/features/backlog/components/QuickCreateTodo'
@@ -24,6 +26,8 @@ export function BacklogPage() {
   const [todoToDelete, setTodoToDelete] = useState<Todo | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [createSprintOpen, setCreateSprintOpen] = useState(false)
+  const [generateTodosOpen, setGenerateTodosOpen] = useState(false)
+  const [planSprintOpen, setPlanSprintOpen] = useState(false)
 
   const backlogFilters = useBacklogFilters()
   const backlogQuery = useBacklog(projectId, backlogFilters.filters)
@@ -71,19 +75,25 @@ export function BacklogPage() {
           <p className="text-sm font-medium text-primary">Project backlog</p>
           <h2 className="text-2xl font-semibold tracking-tight">Backlog</h2>
         </div>
-        <Button
-          type="button"
-          onClick={() => setCreateSprintOpen(true)}
-          disabled={sprintsQuery.isPending || sprintsQuery.isError}
-          title={
-            sprintsQuery.isError
-              ? 'Reload sprint data before creating a sprint.'
-              : undefined
-          }
-        >
-          <CalendarPlus aria-hidden="true" className="size-4" />
-          Create sprint
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={() => setPlanSprintOpen(true)}>
+            <Sparkles aria-hidden="true" className="size-4" />
+            Plan sprint with AI
+          </Button>
+          <Button
+            type="button"
+            onClick={() => setCreateSprintOpen(true)}
+            disabled={sprintsQuery.isPending || sprintsQuery.isError}
+            title={
+              sprintsQuery.isError
+                ? 'Reload sprint data before creating a sprint.'
+                : undefined
+            }
+          >
+            <CalendarPlus aria-hidden="true" className="size-4" />
+            Create sprint
+          </Button>
+        </div>
       </header>
 
       <BacklogFilters
@@ -162,6 +172,7 @@ export function BacklogPage() {
           hasFilters={backlogFilters.hasFilters}
           onClearFilters={backlogFilters.clearFilters}
           onCreateTodo={() => inputRef.current?.focus()}
+          onGenerateTodos={() => setGenerateTodosOpen(true)}
           onTodoSelect={setSelectedTodo}
           onTodoDelete={openDeleteDialog}
           onMoveTodo={backlogDnd.onMoveTodo}
@@ -175,6 +186,20 @@ export function BacklogPage() {
       </DndContext>
 
       <QuickCreateTodo projectId={projectId} inputRef={inputRef} />
+
+      <GenerateTodosDialog
+        key={projectId}
+        projectId={projectId}
+        open={generateTodosOpen}
+        onOpenChange={setGenerateTodosOpen}
+      />
+
+      <PlanSprintDialog
+        key={`plan-${projectId}`}
+        projectId={projectId}
+        open={planSprintOpen}
+        onOpenChange={setPlanSprintOpen}
+      />
 
       <SprintFormDialog
         projectId={projectId}
