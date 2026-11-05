@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { AiDisclaimer } from '@/features/ai/components/AiDisclaimer'
 import { AiErrorState } from '@/features/ai/components/AiErrorState'
 import { AiLoadingState } from '@/features/ai/components/AiLoadingState'
 import { usePlanSprint } from '@/features/ai/hooks/useAi'
@@ -403,9 +404,7 @@ export function PlanSprintDialog({
               retryDisabled={!plan || !plan.goal.trim() || isBusy}
             />
           ) : null}
-          <p className="text-center text-xs text-muted-foreground">
-            AI can make mistakes. Review before saving.
-          </p>
+          <AiDisclaimer />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-4">

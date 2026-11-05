@@ -1,6 +1,7 @@
 import { isValid, format } from 'date-fns'
 import ReactMarkdown from 'react-markdown'
 import { Button } from '@/components/ui/button'
+import { AiDisclaimer } from '@/features/ai/components/AiDisclaimer'
 import { AiErrorState } from '@/features/ai/components/AiErrorState'
 import { AiLoadingState } from '@/features/ai/components/AiLoadingState'
 import { useGenerateSprintSummary } from '@/features/ai/hooks/useAi'
@@ -65,9 +66,7 @@ export function SprintSummarySection({ sprint }: SprintSummarySectionProps) {
         </p>
       ) : null}
 
-      <p className="text-center text-xs text-muted-foreground">
-        AI can make mistakes. Review before saving.
-      </p>
+      <AiDisclaimer />
     </section>
   )
 }

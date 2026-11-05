@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { AiErrorState } from '@/features/ai/components/AiErrorState'
+import { AiDisclaimer } from '@/features/ai/components/AiDisclaimer'
 import { GenerateTodosDialog } from '@/features/ai/components/GenerateTodosDialog'
 import { AiLoadingState } from '@/features/ai/components/AiLoadingState'
 import { PlanSprintDialog } from '@/features/ai/components/PlanSprintDialog'
@@ -245,9 +246,9 @@ export function AiAssistantDrawer({
               Send
             </Button>
           </form>
-          <p className="mt-3 text-center text-xs text-muted-foreground">
-            AI can make mistakes. Review before saving.
-          </p>
+          <div className="mt-3">
+            <AiDisclaimer />
+          </div>
         </div>
       </DialogContent>
       <GenerateTodosDialog

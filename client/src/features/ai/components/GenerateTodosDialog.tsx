@@ -13,6 +13,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { AiErrorState } from '@/features/ai/components/AiErrorState'
+import { AiDisclaimer } from '@/features/ai/components/AiDisclaimer'
 import { AiLoadingState } from '@/features/ai/components/AiLoadingState'
 import { useGenerateTodos } from '@/features/ai/hooks/useAi'
 import * as todosApi from '@/api/todos'
@@ -367,9 +368,7 @@ export function GenerateTodosDialog({
             />
           ) : null}
 
-          <p className="text-center text-xs text-muted-foreground">
-            AI can make mistakes. Review before saving.
-          </p>
+          <AiDisclaimer />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-4">
