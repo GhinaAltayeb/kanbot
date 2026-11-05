@@ -1,21 +1,47 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { FolderKanban, LayoutDashboard, ListTodo, LogOut, Sparkle } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/Spinner'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
-import { AiAssistantDrawer } from '@/features/ai/components/AiAssistantDrawer'
 import { useAiChatStore } from '@/features/ai/ai-chat-store'
 import { useAiStatus } from '@/features/ai/hooks/useAi'
 import { useAuthStore } from '@/features/auth/auth-store'
 import { useProject, useProjects } from '@/features/projects/hooks/useProjects'
 import kanbotLogo from '@/assets/kanbot-logo.svg'
 
+type AiAssistantDrawerModule = typeof import('@/features/ai/components/AiAssistantDrawer')
+
+let aiAssistantDrawerPromise: Promise<AiAssistantDrawerModule> | undefined
+
+function loadAiAssistantDrawer() {
+  if (!aiAssistantDrawerPromise) {
+    aiAssistantDrawerPromise = import('@/features/ai/components/AiAssistantDrawer').catch(
+      (error: unknown) => {
+        aiAssistantDrawerPromise = undefined
+        throw error
+      },
+    )
+  }
+  return aiAssistantDrawerPromise
+}
+
+const LazyAiAssistantDrawer = lazy(() =>
+  loadAiAssistantDrawer().then((module) => ({ default: module.AiAssistantDrawer })),
+)
+
 const navigationItems = [
   { label: 'Backlog', path: 'backlog', icon: ListTodo },
   { label: 'Board', path: 'board', icon: LayoutDashboard },
   { label: 'Sprints', path: 'sprints', icon: FolderKanban },
 ]
+
+function preloadAiAssistantDrawer() {
+  void loadAiAssistantDrawer().catch((error: unknown) => {
+    console.error('Unable to preload the AI assistant drawer.', error)
+  })
+}
 
 export function AppShell() {
   const [assistantOpen, setAssistantOpen] = useState(false)
@@ -162,6 +188,8 @@ export function AppShell() {
             type="button"
             variant="outline"
             onClick={() => setAssistantOpen(true)}
+            onMouseEnter={preloadAiAssistantDrawer}
+            onFocus={preloadAiAssistantDrawer}
             disabled={!projectId}
           >
             <Sparkle aria-hidden="true" className="size-4 " />
@@ -174,13 +202,15 @@ export function AppShell() {
       </div>
 
       {projectId ? (
-        <AiAssistantDrawer
-          key={projectId}
-          open={assistantOpen}
-          onOpenChange={setAssistantOpen}
-          projectId={projectId}
-          isMock={aiStatusQuery.data?.mode === 'mock'}
-        />
+        <Suspense fallback={<Spinner label="Loading AI assistant" />}>
+          <LazyAiAssistantDrawer
+            key={projectId}
+            open={assistantOpen}
+            onOpenChange={setAssistantOpen}
+            projectId={projectId}
+            isMock={aiStatusQuery.data?.mode === 'mock'}
+          />
+        </Suspense>
       ) : null}
     </div>
   )
