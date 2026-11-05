@@ -16,6 +16,7 @@ interface BacklogTodoListProps {
   hasFilters: boolean
   onClearFilters: () => void
   onCreateTodo: () => void
+  onGenerateTodos: () => void
   onTodoSelect: (todo: Todo) => void
   onTodoDelete: (todo: Todo) => void
   onMoveTodo: (
@@ -74,7 +75,11 @@ function EmptyBacklog({
   hasFilters,
   onClearFilters,
   onCreateTodo,
-}: Pick<BacklogTodoListProps, 'hasFilters' | 'onClearFilters' | 'onCreateTodo'>) {
+  onGenerateTodos,
+}: Pick<
+  BacklogTodoListProps,
+  'hasFilters' | 'onClearFilters' | 'onCreateTodo' | 'onGenerateTodos'
+>) {
   if (hasFilters) {
     return (
       <EmptyState
@@ -100,12 +105,7 @@ function EmptyBacklog({
           <Button type="button" onClick={onCreateTodo}>
             Create todo
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled
-            title="AI generation is coming soon."
-          >
+          <Button type="button" variant="outline" onClick={onGenerateTodos}>
             <Sparkles aria-hidden="true" className="size-4" />
             Generate todos with AI
           </Button>
@@ -121,6 +121,7 @@ export function BacklogTodoList({
   hasFilters,
   onClearFilters,
   onCreateTodo,
+  onGenerateTodos,
   onTodoSelect,
   onTodoDelete,
   onMoveTodo,
@@ -194,6 +195,7 @@ export function BacklogTodoList({
                 hasFilters={hasFilters}
                 onClearFilters={onClearFilters}
                 onCreateTodo={onCreateTodo}
+                onGenerateTodos={onGenerateTodos}
               />
             )}
           </SortableContext>
