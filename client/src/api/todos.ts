@@ -1,12 +1,25 @@
 import { request } from '@/api/client'
 import type {
   CreateTodoRequest,
+  BulkCreateTodosRequest,
+  BulkCreateTodosResponse,
   MoveTodoRequest,
   Todo,
   TodoListQuery,
   TodoListResponse,
   UpdateTodoRequest,
 } from '@/types/api'
+
+export async function createTodosInBulk(
+  projectId: string,
+  data: BulkCreateTodosRequest,
+): Promise<BulkCreateTodosResponse> {
+  return request<BulkCreateTodosResponse>(
+    'POST',
+    `/projects/${encodeURIComponent(projectId)}/todos/bulk`,
+    data,
+  )
+}
 
 export async function listBacklogTodos(
   projectId: string,
