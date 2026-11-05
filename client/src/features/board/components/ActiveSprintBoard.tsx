@@ -9,6 +9,7 @@ import { BoardColumn } from '@/features/board/components/BoardColumn'
 import { BoardTodoDragPreview } from '@/features/board/components/BoardTodoCard'
 import { boardQueryKeys } from '@/features/board/hooks/useSprintBoard'
 import { useSprintBoardDnd } from '@/features/board/hooks/useSprintBoardDnd'
+import { SprintSummarySection } from '@/features/ai/components/SprintSummarySection'
 import { CompleteSprintDialog } from '@/features/sprints/components/CompleteSprintDialog'
 import type { Sprint, SprintBoardResponse, Todo, TodoStatus } from '@/types/api'
 
@@ -115,6 +116,8 @@ export function ActiveSprintBoard({
           />
         </div>
       </section>
+
+      <SprintSummarySection sprint={boardSprint} />
 
       <DndContext
         sensors={boardDnd.sensors}

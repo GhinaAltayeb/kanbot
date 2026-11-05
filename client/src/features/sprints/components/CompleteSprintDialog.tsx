@@ -7,6 +7,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { AiErrorState } from '@/features/ai/components/AiErrorState'
+import { AiLoadingState } from '@/features/ai/components/AiLoadingState'
+import { useGenerateSprintSummary } from '@/features/ai/hooks/useAi'
 import { useCompleteSprint } from '@/features/sprints/hooks/useSprints'
 import type { Sprint } from '@/types/api'
 
@@ -32,14 +35,36 @@ export function CompleteSprintDialog({
   onCompleted,
 }: CompleteSprintDialogProps) {
   const [moveUnfinishedTo, setMoveUnfinishedTo] = useState('backlog')
+  const [generateSummary, setGenerateSummary] = useState(false)
+  const [completedSprint, setCompletedSprint] = useState<Sprint | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const completeSprint = useCompleteSprint(projectId)
+  const summaryMutation = useGenerateSprintSummary(sprint.id)
+  const isPending = completeSprint.isPending || summaryMutation.isPending
+
+  const finishCompletion = (completed: Sprint) => {
+    onOpenChange(false)
+    onCompleted(completed)
+  }
+
+  const retrySummary = () => {
+    summaryMutation.mutate(undefined, {
+      onSuccess: (response) => finishCompletion(response.sprint),
+    })
+  }
 
   const handleOpenChange = (nextOpen: boolean) => {
-    if (completeSprint.isPending) return
+    if (isPending) return
     if (nextOpen) {
       setMoveUnfinishedTo('backlog')
+      setGenerateSummary(false)
+      setCompletedSprint(null)
       setErrorMessage(null)
+      summaryMutation.reset()
+    }
+    if (!nextOpen && completedSprint) {
+      finishCompletion(completedSprint)
+      return
     }
     onOpenChange(nextOpen)
   }
@@ -47,13 +72,21 @@ export function CompleteSprintDialog({
   const handleComplete = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setErrorMessage(null)
+    if (completedSprint) return
     try {
       const completedSprint = await completeSprint.mutateAsync({
         sprintId: sprint.id,
         data: { moveUnfinishedTo },
       })
-      onOpenChange(false)
-      onCompleted(completedSprint)
+      if (!generateSummary) {
+        finishCompletion(completedSprint)
+        return
+      }
+
+      setCompletedSprint(completedSprint)
+      summaryMutation.mutate(undefined, {
+        onSuccess: (response) => finishCompletion(response.sprint),
+      })
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : 'Unable to complete the sprint.',
@@ -74,8 +107,8 @@ export function CompleteSprintDialog({
         <form onSubmit={handleComplete} className="space-y-5">
           <div className="space-y-1">
             <p className="font-medium text-foreground">
-              {doneTodos} {doneTodos === 1 ? 'todo' : 'todos'} done, {notDoneTodos}{' '}
-              not finished
+              {doneTodos} {doneTodos === 1 ? 'todo' : 'todos'} done, {notDoneTodos} not
+              finished
             </p>
             <p className="text-sm text-muted-foreground">
               {sprint.stats.donePoints} of {sprint.stats.totalPoints} story points
@@ -115,15 +148,43 @@ export function CompleteSprintDialog({
             <label className="flex items-start gap-2 text-sm font-medium text-foreground">
               <input
                 type="checkbox"
-                disabled
+                checked={generateSummary}
+                onChange={(event) => setGenerateSummary(event.target.checked)}
+                disabled={isPending || completedSprint !== null}
                 className="mt-0.5 size-4 accent-primary"
               />
               <span>Generate AI summary</span>
             </label>
             <p className="mt-1 pl-6 text-xs text-muted-foreground">
-              AI summaries will be available in Day 6.
+              Generate a saved summary after the sprint is completed.
             </p>
           </div>
+
+          {summaryMutation.isPending ? (
+            <AiLoadingState label="Generating sprint summary…" />
+          ) : null}
+          {summaryMutation.isError ? (
+            <div className="space-y-3">
+              <AiErrorState
+                error={summaryMutation.error}
+                onRetry={retrySummary}
+                retryDisabled={isPending}
+              />
+              {completedSprint ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => finishCompletion(completedSprint)}
+                >
+                  Continue without summary
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+
+          <p className="text-center text-xs text-muted-foreground">
+            AI can make mistakes. Review before saving.
+          </p>
 
           {errorMessage ? (
             <p role="alert" className="text-sm text-destructive">
@@ -135,13 +196,21 @@ export function CompleteSprintDialog({
             <Button
               type="button"
               variant="outline"
-              disabled={completeSprint.isPending}
-              onClick={() => handleOpenChange(false)}
+              disabled={isPending}
+              onClick={() =>
+                completedSprint
+                  ? finishCompletion(completedSprint)
+                  : handleOpenChange(false)
+              }
             >
-              Cancel
+              {completedSprint ? 'Continue' : 'Cancel'}
             </Button>
-            <Button type="submit" disabled={completeSprint.isPending}>
-              {completeSprint.isPending ? 'Completing…' : 'Complete sprint'}
+            <Button type="submit" disabled={isPending || completedSprint !== null}>
+              {completeSprint.isPending
+                ? 'Completing…'
+                : summaryMutation.isPending
+                  ? 'Generating summary…'
+                  : 'Complete sprint'}
             </Button>
           </div>
         </form>

@@ -1,5 +1,4 @@
 import { format, parseISO } from 'date-fns'
-import ReactMarkdown from 'react-markdown'
 import { Link, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ApiError } from '@/api/client'
@@ -8,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/EmptyState'
 import { Spinner } from '@/components/Spinner'
 import { boardQueryKeys } from '@/features/board/hooks/useSprintBoard'
+import { SprintSummarySection } from '@/features/ai/components/SprintSummarySection'
 import { PriorityBadge } from '@/features/todos/components/PriorityBadge'
 import { PointsBadge } from '@/features/todos/components/PointsBadge'
 import { TypeIcon } from '@/features/todos/components/TypeIcon'
@@ -71,7 +71,10 @@ export function SprintDetailsPage() {
 
   if (!projectId || !sprintId) {
     return (
-      <section role="alert" className="rounded-xl border border-border bg-card p-6 text-sm text-destructive">
+      <section
+        role="alert"
+        className="rounded-xl border border-border bg-card p-6 text-sm text-destructive"
+      >
         A project and sprint id are required to load sprint details.
       </section>
     )
@@ -95,7 +98,11 @@ export function SprintDetailsPage() {
             ? sprintQuery.error.message
             : 'Unable to load sprint details.'}
         </p>
-        <Button type="button" variant="outline" onClick={() => void sprintQuery.refetch()}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => void sprintQuery.refetch()}
+        >
           Try again
         </Button>
       </section>
@@ -161,7 +168,10 @@ export function SprintDetailsPage() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="Completed todos" value={stats.doneTodos} />
-        <StatTile label="Points done" value={`${stats.donePoints} / ${stats.totalPoints}`} />
+        <StatTile
+          label="Points done"
+          value={`${stats.donePoints} / ${stats.totalPoints}`}
+        />
         <StatTile
           label="Carried over"
           value={`${sprint.completedStats?.carriedOver ?? 0} ${
@@ -202,21 +212,7 @@ export function SprintDetailsPage() {
         )}
       </section>
 
-      <section className="space-y-3 rounded-xl border border-border bg-card p-5">
-        <h2 className="text-lg font-semibold">AI Summary</h2>
-        {sprint.summary ? (
-          <div className="space-y-3 text-sm text-secondary-foreground [&_h1]:text-lg [&_h1]:font-semibold [&_h2]:text-base [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_p]:leading-6 [&_ul]:space-y-1">
-            <ReactMarkdown>{sprint.summary.content}</ReactMarkdown>
-            <p className="text-xs text-muted-foreground">
-              Generated {format(parseISO(sprint.summary.generatedAt), 'MMM d, yyyy')}
-            </p>
-          </div>
-        ) : (
-          <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-            No AI summary is available for this sprint yet.
-          </p>
-        )}
-      </section>
+      {sprint.status !== 'planned' ? <SprintSummarySection sprint={sprint} /> : null}
     </section>
   )
 }
