@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, format, parseISO, startOfToday } from 'date-fns'
+import { differenceInCalendarDays, parseISO, startOfToday } from 'date-fns'
 import { useState } from 'react'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { useNavigate } from 'react-router'
@@ -11,6 +11,7 @@ import { boardQueryKeys } from '@/features/board/hooks/useSprintBoard'
 import { useSprintBoardDnd } from '@/features/board/hooks/useSprintBoardDnd'
 import { SprintSummarySection } from '@/features/ai/components/SprintSummarySection'
 import { CompleteSprintDialog } from '@/features/sprints/components/CompleteSprintDialog'
+import { formatSprintDates } from '@/features/sprints/sprint-utils'
 import type { Sprint, SprintBoardResponse, Todo, TodoStatus } from '@/types/api'
 
 const boardStatuses: TodoStatus[] = ['todo', 'in_progress', 'in_review', 'done']
@@ -20,15 +21,6 @@ interface ActiveSprintBoardProps {
   sprint: Sprint
   plannedSprints: Sprint[]
   board: SprintBoardResponse
-}
-
-function formatSprintDates(startDate: string | null, endDate: string | null) {
-  if (!startDate && !endDate) return 'Dates not set'
-  const formatDate = (date: string) => format(parseISO(date), 'MMM d')
-  if (startDate && endDate) return `${formatDate(startDate)} – ${formatDate(endDate)}`
-  if (startDate) return `Starts ${formatDate(startDate)}`
-  if (endDate) return `Ends ${formatDate(endDate)}`
-  return 'Dates not set'
 }
 
 function getDaysRemaining(endDate: string | null) {
@@ -85,7 +77,7 @@ export function ActiveSprintBoard({
                 {boardSprint.name}
               </h2>
               <p className="text-sm text-muted-foreground">
-                {formatSprintDates(boardSprint.startDate, boardSprint.endDate)}
+                {formatSprintDates(boardSprint.startDate, boardSprint.endDate, 'MMM d')}
                 {' · '}
                 {getDaysRemaining(boardSprint.endDate)}
               </p>

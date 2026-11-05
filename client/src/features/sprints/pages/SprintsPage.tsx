@@ -1,18 +1,11 @@
-import { format, parseISO } from 'date-fns'
 import { Link, useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/EmptyState'
+import { RetryErrorState } from '@/components/RetryErrorState'
 import { Spinner } from '@/components/Spinner'
 import { SprintStatusBadge } from '@/features/sprints/components/SprintStatusBadge'
+import { formatSprintDates } from '@/features/sprints/sprint-utils'
 import { useProjectSprints } from '@/features/sprints/hooks/useSprints'
-
-function formatSprintDates(startDate: string | null, endDate: string | null) {
-  const formatDate = (date: string) => format(parseISO(date), 'MMM d, yyyy')
-  if (startDate && endDate) return `${formatDate(startDate)} – ${formatDate(endDate)}`
-  if (startDate) return `Starts ${formatDate(startDate)}`
-  if (endDate) return `Ends ${formatDate(endDate)}`
-  return 'Dates not set'
-}
 
 export function SprintsPage() {
   const { projectId } = useParams()
@@ -20,7 +13,10 @@ export function SprintsPage() {
 
   if (!projectId) {
     return (
-      <section role="alert" className="rounded-xl border border-border bg-card p-6 text-sm text-destructive">
+      <section
+        role="alert"
+        className="rounded-xl border border-border bg-card p-6 text-sm text-destructive"
+      >
         A project id is required to load sprints.
       </section>
     )
@@ -32,19 +28,15 @@ export function SprintsPage() {
 
   if (sprintsQuery.isError) {
     return (
-      <section
-        role="alert"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5"
-      >
-        <p className="text-sm text-destructive">
-          {sprintsQuery.error instanceof Error
+      <RetryErrorState
+        message={
+          sprintsQuery.error instanceof Error
             ? sprintsQuery.error.message
-            : 'Unable to load sprints.'}
-        </p>
-        <Button type="button" variant="outline" onClick={() => void sprintsQuery.refetch()}>
-          Try again
-        </Button>
-      </section>
+            : 'Unable to load sprints.'
+        }
+        onRetry={() => void sprintsQuery.refetch()}
+        retrying={sprintsQuery.isFetching}
+      />
     )
   }
 

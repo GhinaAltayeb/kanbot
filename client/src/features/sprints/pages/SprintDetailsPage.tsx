@@ -1,13 +1,14 @@
-import { format, parseISO } from 'date-fns'
 import { Link, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ApiError } from '@/api/client'
 import * as sprintsApi from '@/api/sprints'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/EmptyState'
+import { RetryErrorState } from '@/components/RetryErrorState'
 import { Spinner } from '@/components/Spinner'
 import { boardQueryKeys } from '@/features/board/hooks/useSprintBoard'
 import { SprintSummarySection } from '@/features/ai/components/SprintSummarySection'
+import { formatSprintDates } from '@/features/sprints/sprint-utils'
 import { PriorityBadge } from '@/features/todos/components/PriorityBadge'
 import { PointsBadge } from '@/features/todos/components/PointsBadge'
 import { TypeIcon } from '@/features/todos/components/TypeIcon'
@@ -20,14 +21,6 @@ const statusLabels: Record<TodoStatus, string> = {
   in_progress: 'In Progress',
   in_review: 'In Review',
   done: 'Done',
-}
-
-function formatSprintDates(startDate: string | null, endDate: string | null) {
-  const formatDate = (date: string) => format(parseISO(date), 'MMM d, yyyy')
-  if (startDate && endDate) return `${formatDate(startDate)} – ${formatDate(endDate)}`
-  if (startDate) return `Starts ${formatDate(startDate)}`
-  if (endDate) return `Ends ${formatDate(endDate)}`
-  return 'Dates not set'
 }
 
 function StatTile({ label, value }: { label: string; value: string | number }) {
@@ -89,23 +82,15 @@ export function SprintDetailsPage() {
       return <SprintNotFound projectId={projectId} />
     }
     return (
-      <section
-        role="alert"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5"
-      >
-        <p className="text-sm text-destructive">
-          {sprintQuery.error instanceof Error
+      <RetryErrorState
+        message={
+          sprintQuery.error instanceof Error
             ? sprintQuery.error.message
-            : 'Unable to load sprint details.'}
-        </p>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => void sprintQuery.refetch()}
-        >
-          Try again
-        </Button>
-      </section>
+            : 'Unable to load sprint details.'
+        }
+        onRetry={() => void sprintQuery.refetch()}
+        retrying={sprintQuery.isFetching}
+      />
     )
   }
 
@@ -119,19 +104,15 @@ export function SprintDetailsPage() {
       return <SprintNotFound projectId={projectId} />
     }
     return (
-      <section
-        role="alert"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5"
-      >
-        <p className="text-sm text-destructive">
-          {boardQuery.error instanceof Error
+      <RetryErrorState
+        message={
+          boardQuery.error instanceof Error
             ? boardQuery.error.message
-            : 'Unable to load sprint todos.'}
-        </p>
-        <Button type="button" variant="outline" onClick={() => void boardQuery.refetch()}>
-          Try again
-        </Button>
-      </section>
+            : 'Unable to load sprint todos.'
+        }
+        onRetry={() => void boardQuery.refetch()}
+        retrying={boardQuery.isFetching}
+      />
     )
   }
 

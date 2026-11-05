@@ -1,23 +1,10 @@
 import { Link, useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/EmptyState'
+import { RetryErrorState } from '@/components/RetryErrorState'
 import { ActiveSprintBoard } from '@/features/board/components/ActiveSprintBoard'
 import { BoardLoadingState } from '@/features/board/components/BoardLoadingState'
 import { useActiveSprintBoard } from '@/features/board/hooks/useSprintBoard'
-
-function BoardErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <section
-      role="alert"
-      className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5"
-    >
-      <p className="text-sm text-destructive">{message}</p>
-      <Button type="button" variant="outline" onClick={onRetry}>
-        Try again
-      </Button>
-    </section>
-  )
-}
 
 function NoActiveSprintState({ projectId }: { projectId: string }) {
   return (
@@ -62,26 +49,28 @@ export function BoardPage() {
 
   if (sprintsQuery.isError) {
     return (
-      <BoardErrorState
+      <RetryErrorState
         message={
           sprintsQuery.error instanceof Error
             ? sprintsQuery.error.message
             : 'Unable to load sprint data.'
         }
         onRetry={() => void sprintsQuery.refetch()}
+        retrying={sprintsQuery.isFetching}
       />
     )
   }
 
   if (boardQuery.isError) {
     return (
-      <BoardErrorState
+      <RetryErrorState
         message={
           boardQuery.error instanceof Error
             ? boardQuery.error.message
             : 'Unable to load the sprint board.'
         }
         onRetry={() => void boardQuery.refetch()}
+        retrying={boardQuery.isFetching}
       />
     )
   }
