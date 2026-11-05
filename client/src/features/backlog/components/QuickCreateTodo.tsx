@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type RefObject } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useCreateBacklogTodo } from '@/features/backlog/hooks/useBacklog'
@@ -12,6 +12,14 @@ export function QuickCreateTodo({ projectId, inputRef }: QuickCreateTodoProps) {
   const [title, setTitle] = useState('')
   const [submitError, setSubmitError] = useState<string | null>(null)
   const createTodo = useCreateBacklogTodo(projectId)
+  const refocusAfterSubmit = useRef(false)
+
+  useEffect(() => {
+    if (!createTodo.isPending && refocusAfterSubmit.current) {
+      refocusAfterSubmit.current = false
+      inputRef.current?.focus()
+    }
+  }, [createTodo.isPending, inputRef])
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -19,6 +27,7 @@ export function QuickCreateTodo({ projectId, inputRef }: QuickCreateTodoProps) {
     if (!trimmedTitle || createTodo.isPending) return
 
     setSubmitError(null)
+    refocusAfterSubmit.current = true
     try {
       await createTodo.mutateAsync({
         title: trimmedTitle,
@@ -28,12 +37,10 @@ export function QuickCreateTodo({ projectId, inputRef }: QuickCreateTodoProps) {
         sprintId: null,
       })
       setTitle('')
-      inputRef.current?.focus()
     } catch (error) {
       setSubmitError(
         error instanceof Error ? error.message : 'Unable to create the todo.',
       )
-      inputRef.current?.focus()
     }
   }
 
@@ -61,6 +68,7 @@ export function QuickCreateTodo({ projectId, inputRef }: QuickCreateTodoProps) {
               event.preventDefault()
               setTitle('')
               setSubmitError(null)
+              inputRef.current?.blur()
             }
           }}
           disabled={createTodo.isPending}
