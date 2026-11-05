@@ -2,18 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useToast } from '@/components/toast-context'
 import * as sprintsApi from '@/api/sprints'
 import * as todosApi from '@/api/todos'
-import { useProjectSprints } from '@/features/sprints/hooks/useSprints'
+import { sprintQueryKeys, useProjectSprints } from '@/features/sprints/hooks/useSprints'
 import type { SprintBoardResponse, Todo, TodoStatus } from '@/types/api'
-
-export const boardQueryKeys = {
-  sprint: (sprintId: string) => ['board', sprintId] as const,
-}
+import { queryKeys } from '@/lib/query-keys'
 
 export function useActiveSprintBoard(projectId: string | undefined) {
   const sprintsQuery = useProjectSprints(projectId)
   const activeSprint = sprintsQuery.data?.find((sprint) => sprint.status === 'active')
   const boardQuery = useQuery({
-    queryKey: boardQueryKeys.sprint(activeSprint?.id ?? ''),
+    queryKey: queryKeys.board.sprint(activeSprint?.id ?? ''),
     queryFn: () => {
       if (!activeSprint) {
         throw new Error('An active sprint is required to load the board.')
@@ -35,7 +32,7 @@ interface MoveBoardTodoVariables {
 export function useMoveBoardTodo(projectId: string, sprintId: string) {
   const queryClient = useQueryClient()
   const showToast = useToast()
-  const queryKey = boardQueryKeys.sprint(sprintId)
+  const queryKey = queryKeys.board.sprint(sprintId)
 
   return useMutation({
     mutationFn: ({ todo, status, position }: MoveBoardTodoVariables) =>
@@ -92,7 +89,7 @@ export function useMoveBoardTodo(projectId: string, sprintId: string) {
     onSettled: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey }),
-        queryClient.invalidateQueries({ queryKey: ['sprints', projectId] }),
+        queryClient.invalidateQueries({ queryKey: sprintQueryKeys.list(projectId) }),
       ])
     },
   })

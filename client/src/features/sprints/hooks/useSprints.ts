@@ -7,24 +7,20 @@ import {
 import * as sprintsApi from '@/api/sprints'
 import * as todosApi from '@/api/todos'
 import { projectQueryKeys } from '@/features/projects/hooks/useProjects'
+import { queryKeys, type TodoQueryFilters } from '@/lib/query-keys'
 import type {
   CompleteSprintRequest,
   CreateSprintRequest,
   Sprint,
   StartSprintRequest,
-  TodoListQuery,
   UpdateSprintRequest,
 } from '@/types/api'
 
-export type SprintTodoFilters = Pick<TodoListQuery, 'search' | 'priority' | 'type'>
+export type SprintTodoFilters = TodoQueryFilters
 
 export const sprintQueryKeys = {
   list: (projectId: string) => ['sprints', projectId] as const,
   detail: (sprintId: string) => ['sprint', sprintId] as const,
-  todos: (projectId: string, sprintId: string, filters?: SprintTodoFilters) =>
-    filters
-      ? (['todos', projectId, 'sprint', sprintId, filters] as const)
-      : (['todos', projectId, 'sprint', sprintId] as const),
 }
 
 export function useSprint(sprintId: string | undefined) {
@@ -55,7 +51,7 @@ export function useSprintTodos(
   filters: SprintTodoFilters = {},
 ) {
   return useQuery({
-    queryKey: sprintQueryKeys.todos(projectId, sprintId, filters),
+    queryKey: queryKeys.todos.sprint(projectId, sprintId, filters),
     queryFn: () => todosApi.listTodos(projectId, { ...filters, sprintId }),
     enabled: Boolean(projectId && sprintId),
     placeholderData: (previousTodos) => previousTodos,
@@ -69,7 +65,7 @@ function invalidateProjectSprints(queryClient: QueryClient, projectId: string) {
 }
 
 function invalidateProjectTodos(queryClient: QueryClient, projectId: string) {
-  return queryClient.invalidateQueries({ queryKey: ['todos', projectId] })
+  return queryClient.invalidateQueries({ queryKey: queryKeys.todos.project(projectId) })
 }
 
 function invalidateProjectSprintAndTodoData(queryClient: QueryClient, projectId: string) {
@@ -115,7 +111,7 @@ export function useDeleteSprint(projectId: string) {
         sprints?.filter((sprint) => sprint.id !== sprintId),
       )
       queryClient.removeQueries({
-        queryKey: sprintQueryKeys.todos(projectId, sprintId),
+        queryKey: queryKeys.todos.sprint(projectId, sprintId),
       })
       return invalidateProjectSprintAndTodoData(queryClient, projectId)
     },
@@ -156,8 +152,8 @@ export function useCompleteSprint(projectId: string) {
     onSettled: async (_result, _error, { sprintId }) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: sprintQueryKeys.list(projectId) }),
-        queryClient.invalidateQueries({ queryKey: ['board', sprintId] }),
-        queryClient.invalidateQueries({ queryKey: ['todos', projectId] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.board.sprint(sprintId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.todos.project(projectId) }),
         queryClient.invalidateQueries({
           queryKey: projectQueryKeys.detail(projectId),
         }),

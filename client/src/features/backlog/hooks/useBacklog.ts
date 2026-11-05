@@ -5,10 +5,10 @@ import {
   TODO_TYPES,
   type CreateTodoRequest,
   type Todo,
-  type TodoListQuery,
 } from '@/types/api'
+import { queryKeys, type TodoQueryFilters } from '@/lib/query-keys'
 
-export type BacklogFilters = Pick<TodoListQuery, 'search' | 'priority' | 'type'>
+export type BacklogFilters = TodoQueryFilters
 
 export function isBacklogFilters(value: unknown): value is BacklogFilters {
   if (!value || typeof value !== 'object') return false
@@ -33,14 +33,9 @@ export function matchesBacklogFilters(todo: Todo, filters: BacklogFilters): bool
   )
 }
 
-export const backlogQueryKeys = {
-  list: (projectId: string, filters: BacklogFilters = {}) =>
-    ['todos', projectId, 'backlog', filters] as const,
-}
-
 export function useBacklog(projectId: string | undefined, filters: BacklogFilters = {}) {
   return useQuery({
-    queryKey: backlogQueryKeys.list(projectId ?? '', filters),
+    queryKey: queryKeys.todos.backlog(projectId ?? '', filters),
     queryFn: () => {
       if (!projectId) {
         throw new Error('A project id is required to load the backlog.')
@@ -54,7 +49,7 @@ export function useBacklog(projectId: string | undefined, filters: BacklogFilter
 
 export function useCreateBacklogTodo(projectId: string) {
   const queryClient = useQueryClient()
-  const queryKey = backlogQueryKeys.list(projectId)
+  const queryKey = queryKeys.todos.backlog(projectId)
 
   return useMutation({
     mutationFn: (data: CreateTodoRequest) => todosApi.createTodo(projectId, data),

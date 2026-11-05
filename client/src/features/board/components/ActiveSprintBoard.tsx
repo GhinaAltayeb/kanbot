@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { TodoDetailsDialog } from '@/features/todos/components/TodoDetailsDialog'
 import { BoardColumn } from '@/features/board/components/BoardColumn'
 import { BoardTodoDragPreview } from '@/features/board/components/BoardTodoCard'
-import { boardQueryKeys } from '@/features/board/hooks/useSprintBoard'
+import { queryKeys } from '@/lib/query-keys'
 import { useSprintBoardDnd } from '@/features/board/hooks/useSprintBoardDnd'
 import { SprintSummarySection } from '@/features/ai/components/SprintSummarySection'
 import { CompleteSprintDialog } from '@/features/sprints/components/CompleteSprintDialog'
@@ -154,7 +154,7 @@ export function ActiveSprintBoard({
         onDeleted={() => {
           setSelectedTodo(null)
           void queryClient.invalidateQueries({
-            queryKey: boardQueryKeys.sprint(sprint.id),
+            queryKey: queryKeys.board.sprint(sprint.id),
           })
         }}
       />

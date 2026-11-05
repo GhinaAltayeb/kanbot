@@ -3,17 +3,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useToast } from '@/components/toast-context'
 import * as todosApi from '@/api/todos'
 import type { MoveTodoRequest, Todo, UpdateTodoRequest } from '@/types/api'
-import {
-  backlogQueryKeys,
-  isBacklogFilters,
-  matchesBacklogFilters,
-} from '@/features/backlog/hooks/useBacklog'
+import { isBacklogFilters, matchesBacklogFilters } from '@/features/backlog/hooks/useBacklog'
 import { sprintQueryKeys } from '@/features/sprints/hooks/useSprints'
-
-export const todoQueryKeys = {
-  sprints: (projectId: string) => sprintQueryKeys.list(projectId),
-  backlog: (projectId: string) => backlogQueryKeys.list(projectId),
-}
+import { queryKeys } from '@/lib/query-keys'
 
 export function useUpdateTodo() {
   const queryClient = useQueryClient()
@@ -23,7 +15,7 @@ export function useUpdateTodo() {
       todosApi.updateTodo(todoId, data),
     onSuccess: async (updatedTodo) => {
       const cachedBacklogs = queryClient.getQueriesData<Todo[]>({
-        queryKey: todoQueryKeys.backlog(updatedTodo.projectId),
+        queryKey: queryKeys.todos.backlog(updatedTodo.projectId),
       })
       for (const [queryKey, todos] of cachedBacklogs) {
         const filters = queryKey[3]
@@ -39,13 +31,17 @@ export function useUpdateTodo() {
       }
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: todoQueryKeys.sprints(updatedTodo.projectId),
+          queryKey: sprintQueryKeys.list(updatedTodo.projectId),
         }),
         queryClient.invalidateQueries({
-          queryKey: ['todos', updatedTodo.projectId],
+          queryKey: queryKeys.todos.project(updatedTodo.projectId),
         }),
         ...(updatedTodo.sprintId
-          ? [queryClient.invalidateQueries({ queryKey: ['board', updatedTodo.sprintId] })]
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: queryKeys.board.sprint(updatedTodo.sprintId),
+              }),
+            ]
           : []),
       ])
     },
@@ -59,7 +55,7 @@ export function useDeleteTodo() {
     mutationFn: ({ todoId }: { todoId: string; projectId: string }) =>
       todosApi.deleteTodo(todoId),
     onMutate: async ({ todoId, projectId }) => {
-      const queryKey = todoQueryKeys.backlog(projectId)
+      const queryKey = queryKeys.todos.backlog(projectId)
       await queryClient.cancelQueries({ queryKey })
       const previousBacklogs = queryClient.getQueriesData<Todo[]>({ queryKey })
       for (const [cachedQueryKey, todos] of previousBacklogs) {
@@ -79,8 +75,8 @@ export function useDeleteTodo() {
     },
     onSuccess: async (_result, { projectId }) => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: todoQueryKeys.sprints(projectId) }),
-        queryClient.invalidateQueries({ queryKey: ['todos', projectId] }),
+        queryClient.invalidateQueries({ queryKey: sprintQueryKeys.list(projectId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.todos.project(projectId) }),
       ])
     },
   })
@@ -108,7 +104,7 @@ export function useMoveTodo(projectId: string) {
       return todosApi.moveTodo(todo.id, request)
     },
     onMutate: async ({ todo, targetSprintId, position }) => {
-      const queryKey = ['todos', projectId] as const
+      const queryKey = queryKeys.todos.project(projectId)
       await queryClient.cancelQueries({ queryKey })
       const previousQueries = queryClient.getQueriesData<Todo[]>({ queryKey })
       const movedTodo = { ...todo, sprintId: targetSprintId }
@@ -149,10 +145,10 @@ export function useMoveTodo(projectId: string) {
         ),
       )
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['todos', projectId] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.todos.project(projectId) }),
         queryClient.invalidateQueries({ queryKey: sprintQueryKeys.list(projectId) }),
         ...[...affectedSprintIds].map((sprintId) =>
-          queryClient.invalidateQueries({ queryKey: ['board', sprintId] }),
+          queryClient.invalidateQueries({ queryKey: queryKeys.board.sprint(sprintId) }),
         ),
       ])
     },
@@ -177,8 +173,8 @@ export function useMoveTodo(projectId: string) {
       try {
         const targetQueryKey =
           targetSprintId === null
-            ? backlogQueryKeys.list(projectId)
-            : sprintQueryKeys.todos(projectId, targetSprintId)
+            ? queryKeys.todos.backlog(projectId)
+            : queryKeys.todos.sprint(projectId, targetSprintId)
         const targetTodos = await queryClient.fetchQuery({
           queryKey: targetQueryKey,
           queryFn: () =>

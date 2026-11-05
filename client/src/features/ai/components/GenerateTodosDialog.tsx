@@ -19,6 +19,7 @@ import { useGenerateTodos } from '@/features/ai/hooks/useAi'
 import * as todosApi from '@/api/todos'
 import type { CreateTodoRequest, DraftTodo, StoryPoints } from '@/types/api'
 import { STORY_POINTS, TODO_PRIORITIES, TODO_TYPES } from '@/types/api'
+import { queryKeys } from '@/lib/query-keys'
 
 interface GenerateTodosDialogProps {
   projectId: string
@@ -51,7 +52,7 @@ export function GenerateTodosDialog({
       todosApi.createTodosInBulk(projectId, { todos }),
     onSuccess: async (_response, todos) => {
       await queryClient.invalidateQueries({
-        queryKey: ['todos', projectId, 'backlog'],
+        queryKey: queryKeys.todos.backlogPrefix(projectId),
       })
       showToast({
         message: `Added ${todos.length} ${todos.length === 1 ? 'todo' : 'todos'} to the backlog.`,

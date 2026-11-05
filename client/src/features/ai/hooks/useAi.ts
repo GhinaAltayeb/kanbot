@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as aiApi from '@/api/ai'
 import { useAiChatStore } from '@/features/ai/ai-chat-store'
 import { sprintQueryKeys } from '@/features/sprints/hooks/useSprints'
+import { queryKeys } from '@/lib/query-keys'
 import type {
   ChatMessage,
   ChatRequest,
@@ -11,13 +12,9 @@ import type {
   SprintBoardResponse,
 } from '@/types/api'
 
-export const aiQueryKeys = {
-  status: ['ai', 'status'] as const,
-}
-
 export function useAiStatus() {
   return useQuery({
-    queryKey: aiQueryKeys.status,
+    queryKey: queryKeys.ai.status,
     queryFn: aiApi.getAiStatus,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
@@ -76,8 +73,10 @@ export function useGenerateSprintSummary(sprintId: string) {
             sprint.id === response.sprint.id ? response.sprint : sprint,
           ),
       )
-      queryClient.setQueryData<SprintBoardResponse>(['board', sprintId], (board) =>
-        board ? { ...board, sprint: response.sprint } : board,
+      queryClient.setQueryData<SprintBoardResponse>(
+        queryKeys.board.sprint(sprintId),
+        (board) =>
+          board ? { ...board, sprint: response.sprint } : board,
       )
     },
   })

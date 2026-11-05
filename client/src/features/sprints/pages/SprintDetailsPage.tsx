@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/EmptyState'
 import { RetryErrorState } from '@/components/RetryErrorState'
 import { Spinner } from '@/components/Spinner'
-import { boardQueryKeys } from '@/features/board/hooks/useSprintBoard'
+import { queryKeys } from '@/lib/query-keys'
 import { SprintSummarySection } from '@/features/ai/components/SprintSummarySection'
 import { formatSprintDates } from '@/features/sprints/sprint-utils'
 import { PriorityBadge } from '@/features/todos/components/PriorityBadge'
@@ -54,7 +54,7 @@ export function SprintDetailsPage() {
   const { projectId, sprintId } = useParams()
   const sprintQuery = useSprint(sprintId)
   const boardQuery = useQuery({
-    queryKey: boardQueryKeys.sprint(sprintId ?? ''),
+    queryKey: queryKeys.board.sprint(sprintId ?? ''),
     queryFn: () => {
       if (!sprintId) throw new Error('A sprint id is required to load its todos.')
       return sprintsApi.getSprintBoard(sprintId)

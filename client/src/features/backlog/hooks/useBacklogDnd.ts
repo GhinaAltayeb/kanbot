@@ -16,13 +16,10 @@ import type {
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useQueryClient } from '@tanstack/react-query'
-import {
-  backlogQueryKeys,
-  type BacklogFilters,
-} from '@/features/backlog/hooks/useBacklog'
-import { sprintQueryKeys } from '@/features/sprints/hooks/useSprints'
+import type { BacklogFilters } from '@/features/backlog/hooks/useBacklog'
 import { useMoveTodo } from '@/features/todos/hooks/useTodoMutations'
 import type { Sprint, Todo } from '@/types/api'
+import { queryKeys } from '@/lib/query-keys'
 
 type TodoDndData = { type: 'todo'; todo: Todo; sprintId: string | null }
 type ListDndData = { type: 'list'; sprintId: string | null }
@@ -107,8 +104,8 @@ export function useBacklogDnd({
       const targetSprintId = targetData.sprintId
       const targetQueryKey =
         targetSprintId === null
-          ? backlogQueryKeys.list(projectId, filters)
-          : sprintQueryKeys.todos(projectId, targetSprintId, filters)
+          ? queryKeys.todos.backlog(projectId, filters)
+          : queryKeys.todos.sprint(projectId, targetSprintId, filters)
       const targetTodos = queryClient.getQueryData<Todo[]>(targetQueryKey) ?? []
       const remainingTodos = targetTodos.filter((todo) => todo.id !== activeData.todo.id)
       let position = remainingTodos.length
