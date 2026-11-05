@@ -4,14 +4,8 @@ import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CalendarDays, ChevronDown, Pencil, Play, Trash2 } from 'lucide-react'
 import { EmptyState } from '@/components/EmptyState'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Spinner } from '@/components/Spinner'
 import { TodoRow } from '@/features/todos/components/TodoRow'
 import { SprintFormDialog } from '@/features/sprints/components/SprintFormDialog'
@@ -282,7 +276,7 @@ export function PlannedSprintSection({
         onStarted={() => navigate(`/projects/${projectId}/board`)}
       />
 
-      <Dialog
+      <ConfirmDialog
         open={deleteOpen}
         onOpenChange={(open) => {
           if (!deleteSprint.isPending) {
@@ -290,40 +284,14 @@ export function PlannedSprintSection({
             if (open) setDeleteError(null)
           }
         }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete {sprint.name}?</DialogTitle>
-            <DialogDescription>
-              This will delete the planned sprint. Its todos will be moved back to the
-              backlog.
-            </DialogDescription>
-          </DialogHeader>
-          {deleteError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {deleteError}
-            </p>
-          ) : null}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setDeleteOpen(false)}
-              disabled={deleteSprint.isPending}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={() => void handleDelete()}
-              disabled={deleteSprint.isPending}
-            >
-              {deleteSprint.isPending ? 'Deleting…' : 'Delete sprint'}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+        title={`Delete ${sprint.name}?`}
+        description="This will delete the planned sprint. Its todos will be moved back to the backlog."
+        confirmLabel="Delete sprint"
+        pendingLabel="Deleting…"
+        isPending={deleteSprint.isPending}
+        errorMessage={deleteError}
+        onConfirm={() => void handleDelete()}
+      />
     </>
   )
 }

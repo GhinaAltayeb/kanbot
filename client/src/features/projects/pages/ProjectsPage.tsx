@@ -5,14 +5,7 @@ import { ApiError } from '@/api/client'
 import { EmptyState } from '@/components/EmptyState'
 import { Spinner } from '@/components/Spinner'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { useToast } from '@/components/toast-context'
 import { ProjectFormDialog } from '@/features/projects/components/ProjectFormDialog'
 import { useDeleteProject, useProjects } from '@/features/projects/hooks/useProjects'
@@ -177,37 +170,18 @@ export function ProjectsPage() {
         />
       ) : null}
 
-      <Dialog
+      <ConfirmDialog
         open={projectToDelete !== null}
         onOpenChange={(open) => {
           if (!open && !deleteProject.isPending) setProjectToDelete(null)
         }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete {projectToDelete?.name}?</DialogTitle>
-            <DialogDescription>
-              This will permanently delete {projectToDelete?.name}, including all its
-              todos and sprints. This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <DialogClose asChild>
-              <Button type="button" variant="outline" disabled={deleteProject.isPending}>
-                Cancel
-              </Button>
-            </DialogClose>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={deleteProject.isPending}
-              onClick={() => void handleDelete()}
-            >
-              {deleteProject.isPending ? 'Deleting…' : 'Delete project'}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+        title={`Delete ${projectToDelete?.name ?? ''}?`}
+        description={`This will permanently delete ${projectToDelete?.name ?? ''}, including all its todos and sprints. This action cannot be undone.`}
+        confirmLabel="Delete project"
+        pendingLabel="Deleting…"
+        isPending={deleteProject.isPending}
+        onConfirm={() => void handleDelete()}
+      />
     </section>
   )
 }

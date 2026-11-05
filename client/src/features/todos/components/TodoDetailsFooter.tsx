@@ -1,12 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 
 interface TodoDetailsFooterProps {
   isPending: boolean
@@ -51,26 +45,15 @@ export function TodoDetailsFooter({
         </div>
       </footer>
 
-      <Dialog open={discardOpen} onOpenChange={setDiscardOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Discard changes?</DialogTitle>
-            <DialogDescription>Your unsaved changes will be lost.</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setDiscardOpen(false)}
-            >
-              Keep editing
-            </Button>
-            <Button type="button" variant="destructive" onClick={onDiscard}>
-              Discard changes
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        title="Discard changes?"
+        description="Your unsaved changes will be lost."
+        cancelLabel="Keep editing"
+        confirmLabel="Discard changes"
+        onConfirm={onDiscard}
+      />
     </>
   )
 }
