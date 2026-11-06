@@ -8,7 +8,7 @@ import { useActiveSprintBoard } from '@/features/board/hooks/useSprintBoard'
 
 function NoActiveSprintState({ projectId }: { projectId: string }) {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <header className="space-y-2">
         <p className="text-sm font-medium text-primary">Project board</p>
         <h1 className="text-2xl font-semibold tracking-tight">Active Sprint</h1>

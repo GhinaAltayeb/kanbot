@@ -11,6 +11,19 @@ import { ProjectFormDialog } from '@/features/projects/components/ProjectFormDia
 import { useDeleteProject, useProjects } from '@/features/projects/hooks/useProjects'
 import type { ProjectWithStats } from '@/types/api'
 
+const projectAvatarColors = [
+  'bg-avatar-teal',
+  'bg-avatar-orange',
+  'bg-avatar-rose',
+  'bg-avatar-violet',
+  'bg-avatar-green',
+]
+
+function getProjectAvatarColor(projectKey: string) {
+  const hash = [...projectKey].reduce((value, character) => value + character.charCodeAt(0), 0)
+  return projectAvatarColors[hash % projectAvatarColors.length]
+}
+
 export function ProjectsPage() {
   const [projectDialogOpen, setProjectDialogOpen] = useState(false)
   const [projectToEdit, setProjectToEdit] = useState<ProjectWithStats | null>(null)
@@ -110,18 +123,24 @@ export function ProjectsPage() {
           {projectsQuery.data.map((project) => (
             <article
               key={project.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-sm"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-sm transition-[background-color,border-color,box-shadow] duration-150 hover:border-primary/40 hover:shadow-md motion-reduce:transition-none"
             >
               <button
                 type="button"
-                className="min-w-0 flex-1 text-left"
+                className="min-w-0 flex-1 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => navigate(`/projects/${project.id}/backlog`)}
               >
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span
+                    aria-hidden="true"
+                    className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ${getProjectAvatarColor(project.key)}`}
+                  >
+                    {project.key.charAt(0).toUpperCase()}
+                  </span>
                   <span className="truncate text-base font-semibold text-foreground">
                     {project.name}
                   </span>
-                  <span className="rounded-full border border-border bg-background-subtle px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                  <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                     {project.key}
                   </span>
                 </span>

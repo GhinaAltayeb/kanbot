@@ -175,7 +175,7 @@ export function PlanSprintDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="flex max-h-[90dvh] w-[min(100vw-2rem,60rem)] max-w-none flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="border-b border-border px-6 py-5">
+        <DialogHeader className="border-b border-border bg-background-subtle px-6 py-5">
           <DialogTitle className="flex items-center gap-2">
             <Sparkles aria-hidden="true" className="size-5 text-primary" />
             Plan sprint with AI
@@ -299,7 +299,7 @@ export function PlanSprintDialog({
               </div>
 
               {plan.omittedTodoCount > 0 ? (
-                <p role="status" className="text-sm text-warning">
+                <p role="status" className="text-sm text-foreground">
                   {plan.omittedTodoCount}{' '}
                   {plan.omittedTodoCount === 1
                     ? 'suggested todo is'
@@ -326,9 +326,9 @@ export function PlanSprintDialog({
                     </Button>
                   </div>
                   {suggestedTodos.length > 0 ? (
-                    <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
+                    <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
                       {suggestedTodos.map((todo) => (
-                        <li key={todo.id} className="flex items-center gap-3 px-3 py-2.5">
+                        <li key={todo.id} className="flex items-center gap-3 px-3 py-2.5 transition-colors duration-150 hover:bg-primary-faint/40 motion-reduce:transition-none">
                           <input
                             type="checkbox"
                             aria-label={`Include ${todo.key}: ${todo.title}`}
@@ -362,7 +362,7 @@ export function PlanSprintDialog({
                   <div
                     className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm ${
                       isOverCapacity
-                        ? 'border-warning/50 bg-warning/10 text-warning'
+                        ? 'border-input bg-muted text-foreground'
                         : 'border-border bg-background-subtle text-muted-foreground'
                     }`}
                     aria-live="polite"
@@ -378,7 +378,7 @@ export function PlanSprintDialog({
                     </span>
                   </div>
                   {isOverCapacity ? (
-                    <p role="status" className="text-xs text-warning">
+                    <p role="status" className="text-xs text-foreground">
                       Selected todos exceed the sprint capacity.
                     </p>
                   ) : null}
@@ -386,7 +386,7 @@ export function PlanSprintDialog({
 
                 <section className="space-y-2">
                   <h3 className="text-sm font-medium">Why this plan?</h3>
-                  <div className="min-h-40 whitespace-pre-wrap rounded-lg border border-border bg-background-subtle p-4 text-sm leading-6 text-muted-foreground">
+                  <div className="min-h-40 whitespace-pre-wrap rounded-lg border border-border bg-muted p-4 text-sm leading-6 text-muted-foreground">
                     {plan.reasoning}
                   </div>
                 </section>
@@ -407,7 +407,7 @@ export function PlanSprintDialog({
           <AiDisclaimer />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-input bg-background-subtle px-6 py-4">
           <span className="text-sm text-muted-foreground">{totalPoints} pts total</span>
           <div className="flex gap-2">
             <Button

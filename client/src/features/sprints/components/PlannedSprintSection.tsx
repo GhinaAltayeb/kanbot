@@ -2,7 +2,13 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { CalendarDays, ChevronDown, Pencil, Play, Trash2 } from 'lucide-react'
+import {
+  CalendarDays,
+  ChevronDown,
+  Pencil,
+  Play,
+  Trash2,
+} from 'lucide-react'
 import { EmptyState } from '@/components/EmptyState'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Button } from '@/components/ui/button'
@@ -143,20 +149,33 @@ export function PlannedSprintSection({
             </span>
           </button>
           <div className="flex shrink-0 items-center gap-1">
-            <Button
-              type="button"
-              size="sm"
-              disabled={Boolean(startBlockedReason)}
-              title={startBlockedReason}
-              aria-label={`Start ${sprint.name}`}
-              aria-describedby={
-                startBlockedReason ? `start-sprint-${sprint.id}-reason` : undefined
-              }
-              onClick={() => setStartOpen(true)}
-            >
-              <Play aria-hidden="true" />
-              <span className="hidden sm:inline">Start sprint</span>
-            </Button>
+            <span className="group relative inline-flex">
+              <Button
+                type="button"
+                size="sm"
+                aria-disabled={Boolean(startBlockedReason)}
+                aria-label={`Start ${sprint.name}`}
+                aria-describedby={
+                  startBlockedReason ? `start-sprint-${sprint.id}-reason` : undefined
+                }
+                className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                onClick={() => {
+                  if (!startBlockedReason) setStartOpen(true)
+                }}
+              >
+                <Play aria-hidden="true" />
+                <span className="hidden sm:inline">Start sprint</span>
+              </Button>
+              {startBlockedReason ? (
+                <span
+                  id={`start-sprint-${sprint.id}-reason`}
+                  role="tooltip"
+                  className="pointer-events-none absolute left-1/2 top-full z-30 mt-2 w-64 -translate-x-1/2 rounded-lg border border-border bg-popover px-3 py-2 text-left text-xs font-normal text-popover-foreground opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none"
+                >
+                  {startBlockedReason}
+                </span>
+              ) : null}
+            </span>
             <Button
               type="button"
               variant="outline"
@@ -179,15 +198,6 @@ export function PlannedSprintSection({
             </Button>
           </div>
         </div>
-        {startBlockedReason ? (
-          <p
-            id={`start-sprint-${sprint.id}-reason`}
-            className="px-4 pb-3 text-xs text-muted-foreground"
-          >
-            {startBlockedReason}
-          </p>
-        ) : null}
-
         {expanded ? (
           <div
             ref={setNodeRef}

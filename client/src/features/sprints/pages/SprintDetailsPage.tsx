@@ -25,7 +25,7 @@ const statusLabels: Record<TodoStatus, string> = {
 
 function StatTile({ label, value }: { label: string; value: string | number }) {
   return (
-    <section className="space-y-2 rounded-xl border border-border bg-background-subtle p-4">
+    <section className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-sm">
       <h2 className="text-xs font-medium text-muted-foreground">{label}</h2>
       <p className="text-2xl font-semibold tracking-tight text-foreground">{value}</p>
     </section>
@@ -162,7 +162,7 @@ export function SprintDetailsPage() {
         <StatTile label="Completion" value={`${completionPercent}%`} />
       </div>
 
-      <section className="space-y-3 rounded-xl border border-border bg-card p-5">
+      <section className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-sm">
         <h2 className="text-lg font-semibold">Todos</h2>
         {todos.length === 0 ? (
           <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
@@ -173,7 +173,7 @@ export function SprintDetailsPage() {
             {todos.map((todo) => (
               <li
                 key={todo.id}
-                className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
+                className="flex flex-wrap items-center gap-3 py-3 transition-colors duration-150 first:pt-0 last:pb-0 hover:bg-primary-faint/40 motion-reduce:transition-none"
               >
                 <span className="w-20 shrink-0 font-mono text-xs font-medium text-muted-foreground">
                   {todo.key}

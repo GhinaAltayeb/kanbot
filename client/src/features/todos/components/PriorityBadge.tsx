@@ -7,22 +7,23 @@ const priorityDetails: Record<
 > = {
   urgent: {
     label: 'Urgent',
-    className: 'border-destructive/30 bg-danger-soft text-destructive',
+    className:
+      'border-priority-urgent/30 bg-priority-urgent-surface text-priority-urgent-foreground',
     Icon: AlertTriangle,
   },
   high: {
     label: 'High',
-    className: 'border-high-priority/30 bg-background-subtle text-high-priority',
+    className: 'border-priority-high/30 bg-priority-high-surface text-priority-high-foreground',
     Icon: ChevronUp,
   },
   medium: {
     label: 'Medium',
-    className: 'border-border bg-secondary text-secondary-foreground',
+    className: 'border-border bg-muted text-muted-foreground',
     Icon: Minus,
   },
   low: {
     label: 'Low',
-    className: 'border-border bg-background-subtle text-muted-foreground',
+    className: 'border-border bg-muted text-muted-foreground',
     Icon: ArrowDown,
   },
 }

@@ -12,6 +12,12 @@ import { PointsBadge } from '@/features/todos/components/PointsBadge'
 import { PriorityBadge } from '@/features/todos/components/PriorityBadge'
 import { TypeIcon } from '@/features/todos/components/TypeIcon'
 
+const typeEdgeColors: Record<Todo['type'], string> = {
+  story: 'border-l-type-story',
+  task: 'border-l-type-task',
+  bug: 'border-l-type-bug',
+}
+
 const statusLabels: Record<TodoStatus, string> = {
   todo: 'To Do',
   in_progress: 'In Progress',
@@ -32,7 +38,6 @@ export function BoardTodoCard({
   onMoveToStatus,
   dragDisabled,
 }: BoardTodoCardProps) {
-  
   const {
     attributes,
     isDragging,
@@ -55,7 +60,7 @@ export function BoardTodoCard({
         transition,
         opacity: isDragging ? 0.35 : undefined,
       }}
-      className="rounded-xl border border-border bg-card p-3 shadow-sm"
+      className={`rounded-xl border border-border border-l-4 bg-card p-3 shadow-sm transition-[background-color,border-color,box-shadow] duration-150 hover:border-primary/40 hover:bg-primary-faint/40 hover:shadow-md motion-reduce:transition-none ${typeEdgeColors[todo.type]}`}
     >
       <div className="flex items-start gap-1">
         <button
@@ -63,7 +68,7 @@ export function BoardTodoCard({
           type="button"
           disabled={dragDisabled}
           aria-label={`Move ${todo.key}`}
-          className="flex size-7 shrink-0 touch-none items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex size-7 shrink-0 touch-none items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
           {...attributes}
           {...listeners}
         >
@@ -73,7 +78,7 @@ export function BoardTodoCard({
           type="button"
           onClick={() => onSelect(todo)}
           aria-label={`Open ${todo.key}: ${todo.title}`}
-          className="min-w-0 flex-1 space-y-1 text-left outline-none focus-visible:rounded-md focus-visible:ring-[3px] focus-visible:ring-ring"
+          className="min-w-0 flex-1 space-y-1 text-left outline-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="block font-mono text-xs font-medium text-muted-foreground">
             {todo.key}
@@ -88,7 +93,7 @@ export function BoardTodoCard({
               type="button"
               aria-label={`Change status for ${todo.key}`}
               disabled={dragDisabled}
-              className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-50"
+              className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
             >
               <MoreHorizontal aria-hidden="true" className="size-4" />
             </button>
@@ -122,7 +127,7 @@ export function BoardTodoDragPreview({ todo }: { todo: Todo }) {
   return (
     <div
       aria-hidden="true"
-      className="w-72 space-y-3 rounded-xl border border-border bg-card p-3 shadow-lg"
+      className={`w-72 space-y-3 rounded-xl border border-primary/40 border-l-4 bg-card p-3 shadow-lg ${typeEdgeColors[todo.type]}`}
     >
       <div>
         <span className="block font-mono text-xs font-medium text-muted-foreground">

@@ -7,6 +7,7 @@ import { ApiError, fieldErrors } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/Spinner'
+import kanbotLogo from '@/assets/kanbot-logo.svg'
 import { registerSchema, type RegisterValues } from '@/schemas/auth'
 import { useAuthStore } from '../auth-store'
 
@@ -68,131 +69,134 @@ export function RegisterPage() {
 
   return (
     <main className="grid min-h-svh place-items-center bg-background px-4 py-10 text-foreground">
-      <section className="w-full max-w-md space-y-6 rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
-        <header className="space-y-2 text-center">
-          <Link
-            to="/register"
-            className="text-sm font-semibold tracking-wide text-primary"
-          >
-            KANBOT
-          </Link>
-          <h1 className="text-2xl font-semibold tracking-tight">Create your account</h1>
-          <p className="text-sm text-muted-foreground">
-            Start planning your work with Kanbot.
-          </p>
-        </header>
-
-        {formError ? (
-          <p
-            role="alert"
-            className="rounded-lg border border-destructive bg-danger-soft px-3 py-2 text-sm text-destructive"
-          >
-            {formError}
-          </p>
-        ) : null}
-
-        <form className="space-y-4" onSubmit={onSubmit} noValidate>
-          <div className="space-y-1.5">
-            <label htmlFor="name" className="text-sm font-medium">
-              Name
-            </label>
-            <Input
-              id="name"
-              autoComplete="name"
-              aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? 'name-error' : undefined}
-              {...register('name')}
-            />
-            {errors.name ? (
-              <p id="name-error" className="text-sm text-destructive">
-                {errors.name.message}
-              </p>
-            ) : null}
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="email" className="text-sm font-medium">
-              Email
-            </label>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? 'email-error' : undefined}
-              {...register('email')}
-            />
-            {errors.email ? (
-              <p id="email-error" className="text-sm text-destructive">
-                {errors.email.message}
-              </p>
-            ) : null}
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="password" className="text-sm font-medium">
-              Password
-            </label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              aria-invalid={Boolean(errors.password)}
-              aria-describedby={`password-hint${errors.password ? ' password-error' : ''}`}
-              {...register('password')}
-            />
-            <p id="password-hint" className="text-xs text-muted-foreground">
-              At least 8 characters
+      <div className="flex w-full flex-col items-center gap-2">
+        <Link to="/register" className="inline-flex">
+          <img src={kanbotLogo} alt="Kanbot" className="h-auto w-40" />
+        </Link>
+        <section className="w-full max-w-md space-y-6 rounded-xl border border-input bg-card p-6 shadow-md sm:p-8">
+          <header className="space-y-2 text-center">
+            <h1 className="text-2xl font-semibold tracking-tight">Create your account</h1>
+            <p className="text-sm text-muted-foreground">
+              Start planning your work with Kanbot.
             </p>
-            {errors.password ? (
-              <p id="password-error" className="text-sm text-destructive">
-                {errors.password.message}
+          </header>
+
+          {formError ? (
+            <p
+              role="alert"
+              className="rounded-lg border border-destructive bg-danger-soft px-3 py-2 text-sm text-destructive"
+            >
+              {formError}
+            </p>
+          ) : null}
+
+          <form className="space-y-4" onSubmit={onSubmit} noValidate>
+            <div className="space-y-1.5">
+              <label htmlFor="name" className="text-sm font-medium">
+                Name
+              </label>
+              <Input
+                id="name"
+                autoComplete="name"
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? 'name-error' : undefined}
+                {...register('name')}
+              />
+              {errors.name ? (
+                <p id="name-error" className="text-sm text-destructive">
+                  {errors.name.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="email" className="text-sm font-medium">
+                Email
+              </label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? 'email-error' : undefined}
+                {...register('email')}
+              />
+              {errors.email ? (
+                <p id="email-error" className="text-sm text-destructive">
+                  {errors.email.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="text-sm font-medium">
+                Password
+              </label>
+              <Input
+                id="password"
+                type="password"
+                autoComplete="new-password"
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={`password-hint${errors.password ? ' password-error' : ''}`}
+                {...register('password')}
+              />
+              <p id="password-hint" className="text-xs text-muted-foreground">
+                At least 8 characters
               </p>
-            ) : null}
-          </div>
+              {errors.password ? (
+                <p id="password-error" className="text-sm text-destructive">
+                  {errors.password.message}
+                </p>
+              ) : null}
+            </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="confirmPassword" className="text-sm font-medium">
-              Confirm password
-            </label>
-            <Input
-              id="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              aria-invalid={Boolean(errors.confirmPassword)}
-              aria-describedby={
-                errors.confirmPassword ? 'confirm-password-error' : undefined
-              }
-              {...register('confirmPassword')}
-            />
-            {errors.confirmPassword ? (
-              <p id="confirm-password-error" className="text-sm text-destructive">
-                {errors.confirmPassword.message}
-              </p>
-            ) : null}
-          </div>
+            <div className="space-y-1.5">
+              <label htmlFor="confirmPassword" className="text-sm font-medium">
+                Confirm password
+              </label>
+              <Input
+                id="confirmPassword"
+                type="password"
+                autoComplete="new-password"
+                aria-invalid={Boolean(errors.confirmPassword)}
+                aria-describedby={
+                  errors.confirmPassword ? 'confirm-password-error' : undefined
+                }
+                {...register('confirmPassword')}
+              />
+              {errors.confirmPassword ? (
+                <p id="confirm-password-error" className="text-sm text-destructive">
+                  {errors.confirmPassword.message}
+                </p>
+              ) : null}
+            </div>
 
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={isSubmitting}
-            aria-busy={isSubmitting}
-          >
-            {isSubmitting ? <Spinner label="Creating account" /> : 'Create account'}
-          </Button>
-        </form>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
+            >
+              {isSubmitting ? (
+                <Spinner label="Creating account" className="text-primary-foreground" />
+              ) : (
+                'Create account'
+              )}
+            </Button>
+          </form>
 
-        <p className="text-center text-sm text-muted-foreground">
-          Already have an account?{' '}
-          <Link
-            to="/login"
-            className="font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            Log in
-          </Link>
-        </p>
-      </section>
+          <p className="text-center text-sm text-muted-foreground">
+            Already have an account?{' '}
+            <Link
+              to="/login"
+              className="font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Log in
+            </Link>
+          </p>
+        </section>
+      </div>
     </main>
   )
 }

@@ -10,6 +10,13 @@ const columnLabels: Record<TodoStatus, string> = {
   done: 'Done',
 }
 
+const statusColors: Record<TodoStatus, string> = {
+  todo: 'bg-status-todo',
+  in_progress: 'bg-status-progress',
+  in_review: 'bg-status-review',
+  done: 'bg-status-done',
+}
+
 interface BoardColumnProps {
   status: TodoStatus
   todos: Todo[]
@@ -25,7 +32,6 @@ export function BoardColumn({
   onMoveTodo,
   dragDisabled,
 }: BoardColumnProps) {
-  
   const { setNodeRef } = useDroppable({
     id: `column:${status}`,
     disabled: dragDisabled || todos.length > 0,
@@ -36,18 +42,21 @@ export function BoardColumn({
     <section
       ref={setNodeRef}
       aria-labelledby={`board-column-${status}`}
-      className="min-h-72 min-w-0 rounded-xl bg-background-subtle p-3"
+      className="min-h-72 min-w-0 rounded-xl border border-border bg-background-subtle p-3"
     >
-      <header className="mb-3 flex items-center justify-between gap-2">
-        <h3
-          id={`board-column-${status}`}
-          className="text-sm font-semibold text-foreground"
-        >
-          {columnLabels[status]}
-        </h3>
+      <header className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            aria-hidden="true"
+            className={`size-2.5 shrink-0 rounded-full ${statusColors[status]}`}
+          />
+          <h3 id={`board-column-${status}`} className="truncate text-sm font-semibold text-foreground">
+            {columnLabels[status]}
+          </h3>
+        </div>
         <span
           aria-label={`${todos.length} ${todos.length === 1 ? 'todo' : 'todos'}`}
-          className="inline-flex min-w-6 justify-center rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground"
+          className="inline-flex min-w-6 justify-center rounded-full border border-border bg-card px-2 py-0.5 text-xs font-medium text-muted-foreground"
         >
           {todos.length}
         </span>

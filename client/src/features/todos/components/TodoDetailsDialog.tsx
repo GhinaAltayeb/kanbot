@@ -40,9 +40,9 @@ export function TodoDetailsDialog({
           }}
           className="h-[min(90dvh,52rem)] max-w-4xl grid-rows-[auto_minmax(0,1fr)] overflow-hidden p-0"
         >
-          <DialogHeader className="border-b border-border px-6 py-5 pr-14">
+          <DialogHeader className="border-b border-border bg-background-subtle px-6 py-5 pr-14">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-foreground px-2 py-1 font-mono text-xs font-medium text-background">
+              <span className="rounded-md border border-primary/20 bg-primary-faint px-2 py-1 font-mono text-xs font-medium text-primary">
                 {todo?.key}
               </span>
               <span className="text-sm text-muted-foreground">

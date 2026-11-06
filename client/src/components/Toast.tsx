@@ -32,7 +32,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           role={toast.tone === 'error' ? 'alert' : 'status'}
           aria-live={toast.tone === 'error' ? 'assertive' : 'polite'}
           className={cn(
-            'fixed bottom-4 right-4 z-[100] flex max-w-sm items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm text-card-foreground shadow-lg',
+            'fixed bottom-4 right-4 z-[100] flex max-w-sm items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm text-card-foreground shadow-lg duration-200 animate-in fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none',
             toast.tone === 'error' ? 'border-destructive' : 'border-success',
           )}
         >

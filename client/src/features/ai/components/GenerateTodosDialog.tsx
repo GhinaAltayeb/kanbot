@@ -149,7 +149,7 @@ export function GenerateTodosDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="flex max-h-[90dvh] w-[min(100vw-2rem,58rem)] max-w-none flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="border-b border-border px-6 py-5">
+        <DialogHeader className="border-b border-border bg-background-subtle px-6 py-5">
           <DialogTitle className="flex items-center gap-2">
             <Sparkles aria-hidden="true" className="size-5 text-primary" />
             Generate todos with AI
@@ -173,7 +173,7 @@ export function GenerateTodosDialog({
                 maxLength={2000}
                 rows={4}
                 disabled={isBusy}
-                className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-150 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
               />
             </div>
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -259,7 +259,7 @@ export function GenerateTodosDialog({
                 {drafts.map((draft, index) => (
                   <li
                     key={`${draft.title}-${index}`}
-                    className="grid gap-3 rounded-xl border border-border bg-background-subtle p-3 md:grid-cols-[2rem_minmax(10rem,1fr)_8rem_8rem_6rem] md:items-center"
+                    className="grid gap-3 rounded-xl border border-border bg-card p-3 transition-colors duration-150 hover:border-primary/30 hover:bg-primary-faint/40 motion-reduce:transition-none md:grid-cols-[2rem_minmax(10rem,1fr)_8rem_8rem_6rem] md:items-center"
                   >
                     <input
                       type="checkbox"
@@ -372,7 +372,7 @@ export function GenerateTodosDialog({
           <AiDisclaimer />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-input bg-background-subtle px-6 py-4">
           <span className="text-sm text-muted-foreground">
             {drafts
               .filter((draft) => draft.selected)

@@ -37,6 +37,19 @@ const navigationItems = [
   { label: 'Sprints', path: 'sprints', icon: FolderKanban },
 ]
 
+const projectAvatarColors = [
+  'bg-avatar-teal',
+  'bg-avatar-orange',
+  'bg-avatar-rose',
+  'bg-avatar-violet',
+  'bg-avatar-green',
+]
+
+function getProjectAvatarColor(projectKey: string) {
+  const hash = [...projectKey].reduce((value, character) => value + character.charCodeAt(0), 0)
+  return projectAvatarColors[hash % projectAvatarColors.length]
+}
+
 function preloadAiAssistantDrawer() {
   void loadAiAssistantDrawer().catch((error: unknown) => {
     console.error('Unable to preload the AI assistant drawer.', error)
@@ -98,7 +111,16 @@ export function AppShell() {
         >
           <SelectTrigger id="project-switcher" aria-label="Select project">
             <span className="flex min-w-0 items-center gap-2">
-              <FolderKanban aria-hidden="true" className="size-4 shrink-0 text-primary" />
+              {selectedProject ? (
+                <span
+                  aria-hidden="true"
+                  className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white ${getProjectAvatarColor(selectedProject.key)}`}
+                >
+                  {selectedProject.key.charAt(0).toUpperCase()}
+                </span>
+              ) : (
+                <FolderKanban aria-hidden="true" className="size-4 shrink-0 text-primary" />
+              )}
               <span className="truncate">{selectedProject?.name ?? 'All projects'}</span>
             </span>
           </SelectTrigger>
@@ -115,10 +137,12 @@ export function AppShell() {
             {projectsQuery.data?.map((project) => (
               <SelectItem key={project.id} value={project.id}>
                 <span className="flex min-w-0 flex-1 items-center gap-2">
-                  <FolderKanban
+                  <span
                     aria-hidden="true"
-                    className="size-4 shrink-0 text-primary"
-                  />
+                    className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white ${getProjectAvatarColor(project.key)}`}
+                  >
+                    {project.key.charAt(0).toUpperCase()}
+                  </span>
                   <span className="min-w-0 flex-1 truncate">{project.name}</span>
                   <span className="shrink-0 rounded-md bg-background-subtle px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
                     {project.key}
@@ -153,7 +177,7 @@ export function AppShell() {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   isActive && projectId
-                    ? 'bg-primary-soft text-primary'
+                    ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground'
                     : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
                 } ${!projectId ? 'cursor-not-allowed opacity-50' : ''}`
               }
@@ -182,17 +206,25 @@ export function AppShell() {
       </aside>
 
       <div className="ml-64 flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-6">
-          <h1 className="text-lg font-semibold">{pageTitle}</h1>
+        <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-6 shadow-sm">
+          <div className="min-w-0">
+            <h1 className="text-lg font-semibold text-foreground">{pageTitle}</h1>
+            {selectedProject ? (
+              <p className="truncate text-xs text-muted-foreground">
+                {selectedProject.key} · {selectedProject.name}
+              </p>
+            ) : null}
+          </div>
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             onClick={() => setAssistantOpen(true)}
             onMouseEnter={preloadAiAssistantDrawer}
             onFocus={preloadAiAssistantDrawer}
             disabled={!projectId}
+            className="gap-2 shadow-sm"
           >
-            <Sparkle aria-hidden="true" className="size-4 " />
+            <Sparkle aria-hidden="true" className="size-4" />
             Ask AI
           </Button>
         </header>

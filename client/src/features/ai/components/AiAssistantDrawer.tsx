@@ -119,14 +119,14 @@ export function AiAssistantDrawer({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="inset-y-0 right-0 left-auto flex h-dvh w-[min(100vw,28rem)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-y-0 border-r-0 p-0">
-        <DialogHeader className="flex-row items-start justify-between border-b border-border px-5 py-4 pr-14">
+      <DialogContent className="inset-y-0 right-0 left-auto flex h-dvh w-[min(100vw,28rem)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-y-0 border-r-0 bg-background p-0">
+        <DialogHeader className="flex-row items-start justify-between border-b border-border bg-card px-5 py-4 pr-14">
           <div className="space-y-1">
             <DialogTitle className="flex items-center gap-2">
               <Sparkles aria-hidden="true" className="size-4 text-primary" />
               Kanbot Assistant
               {isMock ? (
-                <span className="rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
+                <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                   Mock AI
                 </span>
               ) : null}
@@ -148,7 +148,7 @@ export function AiAssistantDrawer({
           </Button>
         </DialogHeader>
 
-        <div className="flex flex-wrap gap-2 border-b border-border px-5 py-3">
+        <div className="flex flex-wrap gap-2 border-b border-border bg-background-subtle px-5 py-3">
           {quickActions.map((action) => (
             <Button
               key={action}
@@ -200,7 +200,7 @@ export function AiAssistantDrawer({
               <div
                 className={`max-w-[90%] rounded-xl px-4 py-3 text-sm ${
                   message.role === 'user'
-                    ? 'bg-primary-soft text-foreground'
+                    ? 'bg-primary-faint text-foreground'
                     : 'border border-border bg-card text-card-foreground'
                 }`}
               >
@@ -224,7 +224,7 @@ export function AiAssistantDrawer({
           ) : null}
         </div>
 
-        <div className="border-t border-border px-5 py-4">
+        <div className="border-t border-input bg-card px-5 py-4">
           <form className="flex items-end gap-2" onSubmit={handleSubmit}>
             <label htmlFor="ai-chat-input" className="sr-only">
               Ask Kanbot
@@ -237,7 +237,7 @@ export function AiAssistantDrawer({
               placeholder="Ask Kanbot..."
               rows={2}
               disabled={isPending || chatProjectId !== projectId}
-              className="min-h-10 flex-1 resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-10 flex-1 resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-150 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
             />
             <Button
               type="submit"

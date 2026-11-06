@@ -103,13 +103,11 @@ export function ActiveSprintBoard({
           className="h-2.5 overflow-hidden rounded-full bg-muted"
         >
           <div
-            className="h-full rounded-full bg-primary transition-[width]"
+            className="h-full rounded-full bg-status-done"
             style={{ width: `${progress}%` }}
           />
         </div>
       </section>
-
-      <SprintSummarySection sprint={boardSprint} />
 
       <DndContext
         sensors={boardDnd.sensors}
@@ -143,6 +141,8 @@ export function ActiveSprintBoard({
           ) : null}
         </DragOverlay>
       </DndContext>
+
+      <SprintSummarySection sprint={boardSprint} />
 
       <TodoDetailsDialog
         todo={selectedTodo}

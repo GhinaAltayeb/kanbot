@@ -21,7 +21,7 @@ export function TodoDetailsFooter({
 }: TodoDetailsFooterProps) {
   return (
     <>
-      <footer className="sticky bottom-0 flex flex-col-reverse gap-2 border-t border-border bg-popover px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="sticky bottom-0 flex flex-col-reverse gap-2 border-t border-input bg-popover px-6 py-4 shadow-[0_-4px_12px_var(--shadow)] sm:flex-row sm:items-center sm:justify-between">
         <Button
           type="button"
           variant="destructive"

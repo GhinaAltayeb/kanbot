@@ -76,7 +76,7 @@ export function SprintsPage() {
               <li key={sprint.id}>
                 <Link
                   to={`/projects/${encodeURIComponent(projectId)}/sprints/${encodeURIComponent(sprint.id)}`}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-4 outline-none transition-colors hover:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-4 outline-none transition-[background-color,border-color,box-shadow] duration-150 hover:border-primary/40 hover:bg-primary-faint/40 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
                 >
                   <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-3">
