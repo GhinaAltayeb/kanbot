@@ -9,6 +9,7 @@ import { useAiChatStore } from '@/features/ai/ai-chat-store'
 import { useAiStatus } from '@/features/ai/hooks/useAi'
 import { useAuthStore } from '@/features/auth/auth-store'
 import { useProject, useProjects } from '@/features/projects/hooks/useProjects'
+import { ThemeToggle } from '@/features/theme/ThemeToggle'
 import kanbotLogo from '@/assets/kanbot-logo.svg'
 
 type AiAssistantDrawerModule = typeof import('@/features/ai/components/AiAssistantDrawer')
@@ -193,15 +194,18 @@ export function AppShell() {
           <p className="truncate px-3 pt-1 text-xs text-muted-foreground">
             {user?.email}
           </p>
-          <Button
-            type="button"
-            variant="ghost"
-            className="mt-3 w-full justify-start gap-3 text-muted-foreground"
-            onClick={handleLogout}
-          >
-            <LogOut aria-hidden="true" className="size-4" />
-            Log out
-          </Button>
+          <div className="mt-3 flex items-center gap-2">
+            <ThemeToggle />
+            <Button
+              type="button"
+              variant="ghost"
+              className="flex-1 justify-start gap-3 text-muted-foreground"
+              onClick={handleLogout}
+            >
+              <LogOut aria-hidden="true" className="size-4" />
+              Log out
+            </Button>
+          </div>
         </div>
       </aside>
 

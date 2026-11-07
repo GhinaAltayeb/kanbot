@@ -135,7 +135,7 @@ export function SprintFormDialog({
             <textarea
               rows={3}
               maxLength={300}
-              className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring aria-invalid:border-destructive"
+              className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring aria-invalid:border-destructive"
               aria-invalid={Boolean(errors.goal)}
               {...register('goal')}
             />

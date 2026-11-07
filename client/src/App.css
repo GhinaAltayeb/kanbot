@@ -89,6 +89,7 @@
 }
 
 :root {
+  color-scheme: light;
   --background: oklch(0.977 0.003 286.4);
   --foreground: oklch(0.309 0.035 272.8);
   --card: oklch(1.000 0.000 89.9);
@@ -180,48 +181,110 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.76 0.18 25);
-  --destructive-foreground: oklch(0.17 0.02 240);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --success: oklch(0.72 0.15 150);
-  --warning: oklch(0.76 0.14 75);
-  --high-priority: oklch(0.78 0.14 45);
-  --background-subtle: oklch(0.18 0.01 90);
-  --primary-soft: oklch(0.3 0.08 260);
-  --danger-soft: oklch(0.29 0.08 25);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  color-scheme: dark;
+  --background: oklch(0.205 0.006 275);
+  --foreground: oklch(0.86 0.02 275);
+  --card: oklch(0.25 0.006 275);
+  --card-foreground: oklch(0.86 0.02 275);
+  --popover: oklch(0.25 0.006 275);
+  --popover-foreground: oklch(0.86 0.02 275);
+  --primary: oklch(0.72 0.14 278);
+  --primary-foreground: oklch(0.22 0.03 278);
+  --secondary: oklch(0.295 0.007 275);
+  --secondary-foreground: oklch(0.86 0.02 275);
+  --muted: oklch(0.295 0.007 275);
+  --muted-foreground: oklch(0.7 0.02 275);
+  --accent: oklch(0.295 0.007 275);
+  --accent-foreground: oklch(0.86 0.02 275);
+  --destructive: oklch(0.72 0.14 22.6);
+  --destructive-foreground: oklch(0.16 0.02 22);
+  --border: oklch(0.345 0.008 275);
+  --input: oklch(0.62 0.015 275);
+  --ring: oklch(0.72 0.14 278);
+  --success: oklch(0.7 0.09 155.6);
+  --warning: oklch(0.7 0.11 61.8);
+  --high-priority: oklch(0.7 0.11 61.8);
+  --background-subtle: oklch(0.255 0.006 275);
+  --primary-soft: oklch(0.3 0.025 278);
+  --danger-soft: oklch(0.3 0.03 20);
+  --shadow: oklch(0 0 0 / 0.4);
+  --primary-faint: oklch(0.29 0.03 278);
+
+  --status-todo: oklch(0.7 0.03 265.3);
+  --status-todo-surface: oklch(0.295 0.008 275);
+  --status-todo-foreground: oklch(0.84 0.015 275);
+  --status-progress: oklch(0.7 0.13 277.4);
+  --status-progress-surface: oklch(0.295 0.008 275);
+  --status-progress-foreground: oklch(0.84 0.015 275);
+  --status-review: oklch(0.7 0.11 72.9);
+  --status-review-surface: oklch(0.295 0.008 275);
+  --status-review-foreground: oklch(0.84 0.015 275);
+  --status-done: oklch(0.7 0.09 155.6);
+  --status-done-surface: oklch(0.295 0.008 275);
+  --status-done-foreground: oklch(0.84 0.015 275);
+
+  --type-story: oklch(0.7 0.13 278.6);
+  --type-story-surface: oklch(0.3 0.02 278);
+  --type-story-foreground: oklch(0.78 0.09 278);
+  --type-task: oklch(0.7 0.08 185.2);
+  --type-task-surface: oklch(0.3 0.018 184);
+  --type-task-foreground: oklch(0.8 0.06 184);
+  --type-bug: oklch(0.7 0.11 19.7);
+  --type-bug-surface: oklch(0.3 0.02 20);
+  --type-bug-foreground: oklch(0.78 0.09 25);
+
+  --priority-urgent: oklch(0.7 0.15 22.6);
+  --priority-urgent-surface: oklch(0.3 0.025 20);
+  --priority-urgent-foreground: oklch(0.78 0.12 25);
+  --priority-high: oklch(0.7 0.13 61.8);
+  --priority-high-surface: oklch(0.3 0.022 62);
+  --priority-high-foreground: oklch(0.8 0.11 62);
+
+  --avatar-teal: oklch(0.5 0.063 185.5);
+  --avatar-orange: oklch(0.48 0.088 51.9);
+  --avatar-rose: oklch(0.5 0.099 9.7);
+  --avatar-violet: oklch(0.5 0.085 305.7);
+  --avatar-green: oklch(0.48 0.057 152.9);
+
+  --chart-1: oklch(0.62 0.15 278);
+  --chart-2: oklch(0.66 0.11 155.6);
+  --chart-3: oklch(0.72 0.12 72.9);
+  --chart-4: oklch(0.68 0.12 61.8);
+  --chart-5: oklch(0.64 0.14 22.6);
   --radius: 0.75rem;
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.225 0.006 275);
+  --sidebar-foreground: oklch(0.86 0.02 275);
+  --sidebar-primary: oklch(0.72 0.14 278);
+  --sidebar-primary-foreground: oklch(0.22 0.03 278);
+  --sidebar-accent: oklch(0.3 0.025 278);
+  --sidebar-accent-foreground: oklch(0.82 0.06 278);
+  --sidebar-border: oklch(0.32 0.008 275);
+  --sidebar-ring: oklch(0.72 0.14 278);
 }
 
 @layer base {
+  /* Freeze every CSS transition while a theme switch settles so the new
+     colors appear instantly instead of animating element by element. Added
+     and removed by applyTheme() in src/lib/theme.ts. !important overrides
+     component transition-colors / duration utilities during the switch. */
+  .theme-switching,
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition: none !important;
+  }
+
+  /* Respect prefers-reduced-motion: no transitions anywhere. !important is
+     required to override component transition utilities now that the global
+     transition rule is gone. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+    }
+  }
+
   * {
     @apply border-border outline-ring/50;
   }

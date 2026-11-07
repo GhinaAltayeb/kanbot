@@ -10,6 +10,7 @@ import { Spinner } from '@/components/Spinner'
 import kanbotLogo from '@/assets/kanbot-logo.svg'
 import { registerSchema, type RegisterValues } from '@/schemas/auth'
 import { useAuthStore } from '../auth-store'
+import { ThemeToggle } from '@/features/theme/ThemeToggle'
 
 export function RegisterPage() {
   const navigate = useNavigate()
@@ -68,7 +69,11 @@ export function RegisterPage() {
   })
 
   return (
-    <main className="grid min-h-svh place-items-center bg-background px-4 py-10 text-foreground">
+    <>
+      <div className="fixed right-4 top-4 z-50">
+        <ThemeToggle />
+      </div>
+      <main className="grid min-h-svh place-items-center bg-background px-4 py-10 text-foreground">
       <div className="flex w-full flex-col items-center gap-2">
         <Link to="/register" className="inline-flex">
           <img src={kanbotLogo} alt="Kanbot" className="h-auto w-40" />
@@ -198,5 +203,6 @@ export function RegisterPage() {
         </section>
       </div>
     </main>
+    </>
   )
 }

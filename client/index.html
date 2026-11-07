@@ -9,6 +9,22 @@
       content="Plan your backlog, track sprints, and work with your AI teammate."
     />
     <title>Kanbot — Your sprint board with an AI teammate</title>
+    <script>
+      // Apply the theme before first paint to avoid a flash of the wrong theme.
+      // Mirrors features/theme/theme-store.ts: saved choice wins, else OS preference.
+      (function () {
+        try {
+          var key = 'kanbot-theme'
+          var saved = localStorage.getItem(key)
+          var dark =
+            saved === 'dark' ||
+            (saved !== 'light' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.classList.toggle('dark', dark)
+        } catch {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

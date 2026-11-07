@@ -11,6 +11,7 @@ import kanbotLogo from '@/assets/kanbot-logo.svg'
 import { loginSchema, type LoginValues } from '@/schemas/auth'
 import { useAuthStore } from '../auth-store'
 import { resolveRedirectTarget } from '../auth-utils'
+import { ThemeToggle } from '@/features/theme/ThemeToggle'
 
 export function LoginPage() {
   const [searchParams] = useSearchParams()
@@ -50,7 +51,11 @@ export function LoginPage() {
   })
 
   return (
-    <main className="grid min-h-svh place-items-center bg-background px-4 py-10 text-foreground">
+    <>
+      <div className="fixed right-4 top-4 z-50">
+        <ThemeToggle />
+      </div>
+      <main className="grid min-h-svh place-items-center bg-background px-4 py-10 text-foreground">
       <div className="flex w-full flex-col items-center gap-2">
         <Link to="/register" className="inline-flex">
           <img src={kanbotLogo} alt="Kanbot" className="h-auto w-40" />
@@ -147,5 +152,6 @@ export function LoginPage() {
         </section>
       </div>
     </main>
+    </>
   )
 }
