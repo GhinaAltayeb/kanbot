@@ -1,5 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { FolderKanban, LayoutDashboard, ListTodo, LogOut, Sparkle } from 'lucide-react'
+import {
+  CircleHelp,
+  FolderKanban,
+  LayoutDashboard,
+  ListTodo,
+  LogOut,
+  Sparkle,
+} from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
@@ -10,6 +17,8 @@ import { useAiStatus } from '@/features/ai/hooks/useAi'
 import { useAuthStore } from '@/features/auth/auth-store'
 import { useProject, useProjects } from '@/features/projects/hooks/useProjects'
 import { ThemeToggle } from '@/features/theme/ThemeToggle'
+import { KeyboardShortcutsDialog } from '@/components/KeyboardShortcutsDialog'
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import kanbotLogo from '@/assets/kanbot-logo.svg'
 
 type AiAssistantDrawerModule = typeof import('@/features/ai/components/AiAssistantDrawer')
@@ -62,6 +71,7 @@ export function AppShell() {
   const { projectId } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
+  const keyboardShortcuts = useKeyboardShortcuts()
   const queryClient = useQueryClient()
   const user = useAuthStore((state) => state.user)
   const logout = useAuthStore((state) => state.logout)
@@ -219,23 +229,48 @@ export function AppShell() {
               </p>
             ) : null}
           </div>
-          <Button
-            type="button"
-            variant="default"
-            onClick={() => setAssistantOpen(true)}
-            onMouseEnter={preloadAiAssistantDrawer}
-            onFocus={preloadAiAssistantDrawer}
-            disabled={!projectId}
-            className="gap-2 shadow-sm"
-          >
-            <Sparkle aria-hidden="true" className="size-4" />
-            Ask AI
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label="Press question mark to view keyboard shortcuts"
+              title="Press ? to view keyboard shortcuts"
+              onClick={() => keyboardShortcuts.setHelpOpen(true)}
+              className="gap-2 text-muted-foreground"
+            >
+              <CircleHelp aria-hidden="true" className="size-4" />
+              <span className="hidden sm:inline">Press</span>
+              <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+                ?
+              </kbd>
+              <span className="hidden sm:inline">for shortcuts</span>
+            </Button>
+            <Button
+              type="button"
+              variant="default"
+              onClick={() => setAssistantOpen(true)}
+              onMouseEnter={preloadAiAssistantDrawer}
+              onFocus={preloadAiAssistantDrawer}
+              disabled={!projectId}
+              className="gap-2 shadow-sm"
+            >
+              <Sparkle aria-hidden="true" className="size-4" />
+              Ask AI
+            </Button>
+          </div>
         </header>
         <main className="flex-1 px-6 py-8">
           <Outlet />
         </main>
       </div>
+
+      <KeyboardShortcutsDialog
+        open={keyboardShortcuts.helpOpen}
+        onOpenChange={keyboardShortcuts.setHelpOpen}
+        enabled={keyboardShortcuts.shortcutsEnabled}
+        onEnabledChange={keyboardShortcuts.setShortcutsEnabled}
+      />
 
       {projectId ? (
         <Suspense fallback={<Spinner label="Loading AI assistant" />}>

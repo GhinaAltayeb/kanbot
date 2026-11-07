@@ -1,7 +1,7 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { CalendarPlus, Sparkles } from 'lucide-react'
-import { useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { GenerateTodosDialog } from '@/features/ai/components/GenerateTodosDialog'
 import { PlanSprintDialog } from '@/features/ai/components/PlanSprintDialog'
@@ -21,13 +21,36 @@ import type { Todo } from '@/types/api'
 
 export function BacklogPage() {
   const { projectId } = useParams()
+  const location = useLocation()
+  const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement>(null)
+  const shouldFocusQuickCreate =
+    typeof location.state === 'object' &&
+    location.state !== null &&
+    'keyboardShortcut' in location.state &&
+    location.state.keyboardShortcut === 'createTodo'
   const [selectedTodo, setSelectedTodo] = useState<Todo | null>(null)
   const [todoToDelete, setTodoToDelete] = useState<Todo | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [createSprintOpen, setCreateSprintOpen] = useState(false)
   const [generateTodosOpen, setGenerateTodosOpen] = useState(false)
   const [planSprintOpen, setPlanSprintOpen] = useState(false)
+
+  useEffect(() => {
+    if (!shouldFocusQuickCreate) return
+
+    inputRef.current?.focus()
+    navigate(`${location.pathname}${location.search}${location.hash}`, {
+      replace: true,
+      state: null,
+    })
+  }, [
+    location.hash,
+    location.pathname,
+    location.search,
+    navigate,
+    shouldFocusQuickCreate,
+  ])
 
   const backlogFilters = useBacklogFilters()
   const backlogQuery = useBacklog(projectId, backlogFilters.filters)
