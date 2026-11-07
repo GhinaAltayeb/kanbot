@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { CircleAlert, RefreshCw } from 'lucide-react'
 import { Link, useRouteError } from 'react-router'
 import { Button } from '@/components/ui/button'
