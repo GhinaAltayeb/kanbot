@@ -73,6 +73,12 @@
 
    There is no `test` script in `client/package.json`.
 
+   Error screen smoke test:
+
+   - Temporarily throw an error while rendering a routed page, then reload the app.
+   - Confirm the friendly error screen appears and its reload and projects actions work.
+   - Remove the temporary throw after testing.
+
    ## 2. Stack and why
 
    - React 19 + TypeScript + Vite: this gives the app a fast single-page frontend with a typed codebase and a standard Vite build pipeline. (edit: add your own reasoning)

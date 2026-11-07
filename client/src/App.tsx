@@ -1,24 +1,31 @@
 import { Suspense } from 'react'
-import { useRoutes } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
+import { AppErrorBoundary } from '@/components/AppErrorBoundary'
 import { Spinner } from '@/components/Spinner'
-import { routes } from './router'
+import { ToastProvider } from '@/components/Toast'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { AuthProvider } from '@/features/auth/components/AuthProvider'
 
-function RouteRenderer() {
-  return useRoutes(routes)
-}
-
-function App() {
+export default function App() {
+  const location = useLocation()
+  const resetKey = `${location.pathname}${location.search}${location.hash}`
   return (
-    <Suspense
-      fallback={
-        <main className="grid min-h-svh place-items-center bg-background text-foreground">
-          <Spinner label="Loading page" />
-        </main>
-      }
-    >
-      <RouteRenderer />
-    </Suspense>
+    <AppErrorBoundary key={resetKey}>
+      <ToastProvider>
+        <TooltipProvider delayDuration={300}>
+          <AuthProvider>
+            <Suspense
+              fallback={
+                <main className="grid min-h-svh place-items-center bg-background text-foreground">
+                  <Spinner label="Loading page" />
+                </main>
+              }
+            >
+              <Outlet />
+            </Suspense>
+          </AuthProvider>
+        </TooltipProvider>
+      </ToastProvider>
+    </AppErrorBoundary>
   )
 }
-
-export default App
