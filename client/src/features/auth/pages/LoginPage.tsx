@@ -7,7 +7,7 @@ import { ApiError, fieldErrors } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/Spinner'
-import kanbotLogo from '@/assets/kanbot-logo.svg'
+import { KanbotLogo } from '@/components/KanbotLogo'
 import { loginSchema, type LoginValues } from '@/schemas/auth'
 import { useAuthStore } from '../auth-store'
 import { resolveRedirectTarget } from '../auth-utils'
@@ -57,10 +57,10 @@ export function LoginPage() {
       </div>
       <main className="grid min-h-svh place-items-center bg-background px-4 py-10 text-foreground">
       <div className="flex w-full flex-col items-center gap-2">
-        <Link to="/register" className="inline-flex">
-          <img src={kanbotLogo} alt="Kanbot" className="h-auto w-40" />
+        <Link to="/register" aria-label="Kanbot home" className="inline-flex">
+          <KanbotLogo className="h-auto w-40" aria-hidden={true} />
         </Link>
-        <section className="w-full max-w-md space-y-6 rounded-xl border border-input bg-card p-6 shadow-md sm:p-8">
+        <section className="w-full max-w-md space-y-6 rounded-xl border dark:border-input bg-card p-6 shadow-md sm:p-8">
           <header className="space-y-2 text-center">
             <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
             <p className="text-sm text-muted-foreground">

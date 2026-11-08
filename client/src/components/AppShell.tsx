@@ -21,7 +21,7 @@ import { useProject, useProjects } from '@/features/projects/hooks/useProjects'
 import { ThemeToggle } from '@/features/theme/ThemeToggle'
 import { KeyboardShortcutsDialog } from '@/components/KeyboardShortcutsDialog'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
-import kanbotLogo from '@/assets/kanbot-logo.svg'
+import { KanbotLogo } from '@/components/KanbotLogo'
 
 type AiAssistantDrawerModule = typeof import('@/features/ai/components/AiAssistantDrawer')
 
@@ -110,7 +110,7 @@ export function AppShell() {
     <div className="flex min-h-svh bg-background text-foreground">
       <aside id="app-sidebar" className={`fixed inset-y-0 left-0 z-40 flex h-svh w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground transition-transform duration-200 motion-reduce:transition-none lg:translate-x-0 lg:z-30 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <NavLink to="/projects" aria-label="Kanbot home" className="mb-8 inline-flex" onClick={() => setSidebarOpen(false)}>
-          <img src={kanbotLogo} alt="Kanbot" className="h-auto w-36" />
+          <KanbotLogo className="h-auto w-36 text-sidebar-foreground" aria-hidden={true} />
         </NavLink>
 
         <label
