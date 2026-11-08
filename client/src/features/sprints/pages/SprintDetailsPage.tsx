@@ -27,7 +27,7 @@ function StatTile({ label, value }: { label: string; value: string | number }) {
   return (
     <section className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-sm">
       <h2 className="text-xs font-medium text-muted-foreground">{label}</h2>
-      <p className="text-2xl font-semibold tracking-tight text-foreground">{value}</p>
+      <p className="text-xl font-semibold tracking-tight text-foreground">{value}</p>
     </section>
   )
 }

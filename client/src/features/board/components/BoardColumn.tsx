@@ -78,7 +78,7 @@ export function BoardColumn({
             ))}
           </ul>
         ) : (
-          <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
+          <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
             Drop todos here
           </p>
         )}

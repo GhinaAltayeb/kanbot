@@ -45,7 +45,7 @@ export function TodoDetailsDialog({
               <span className="rounded-md border border-primary/20 bg-primary-faint px-2 py-1 font-mono text-xs font-medium text-primary">
                 {todo?.key}
               </span>
-              <span className="text-sm text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {todo?.type} · created{' '}
                 {todo ? new Date(todo.createdAt).toLocaleDateString() : ''}
               </span>

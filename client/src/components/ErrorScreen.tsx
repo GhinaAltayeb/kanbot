@@ -26,7 +26,7 @@ export function ErrorScreen({
         />
         <h1
           tabIndex={-1}
-          className="text-[32px] font-semibold tracking-tight"
+          className="text-2xl font-semibold tracking-tight"
         >
           Something went wrong
         </h1>

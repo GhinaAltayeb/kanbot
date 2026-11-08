@@ -91,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return (
       <main className="grid min-h-svh place-items-center bg-background px-6 text-foreground">
         <section className="w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-6 text-center">
-          <h1 className="text-xl font-semibold">Could not restore your session</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Could not restore your session</h1>
           <p role="alert" className="text-sm text-muted-foreground">
             {restoreError}
           </p>

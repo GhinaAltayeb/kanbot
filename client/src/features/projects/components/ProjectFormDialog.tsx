@@ -125,7 +125,7 @@ export function ProjectFormDialog({
               <p
                 id="project-name-error"
                 role="alert"
-                className="text-sm text-destructive"
+                className="text-xs text-destructive"
               >
                 {errors.name.message}
               </p>
@@ -157,7 +157,7 @@ export function ProjectFormDialog({
               })}
             />
             {errors.key ? (
-              <p id="project-key-error" role="alert" className="text-sm text-destructive">
+              <p id="project-key-error" role="alert" className="text-xs text-destructive">
                 {errors.key.message}
               </p>
             ) : project ? (
@@ -191,7 +191,7 @@ export function ProjectFormDialog({
               <p
                 id="project-description-error"
                 role="alert"
-                className="text-sm text-destructive"
+                className="text-xs text-destructive"
               >
                 {errors.description.message}
               </p>
