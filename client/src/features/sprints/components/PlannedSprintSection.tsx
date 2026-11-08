@@ -126,11 +126,11 @@ export function PlannedSprintSection({
                   Planned
                 </span>
               </span>
-              {sprint.goal ? (
+              {/* {sprint.goal ? (
                 <span className="mt-1 block truncate text-xs text-muted-foreground">
                   {sprint.goal}
                 </span>
-              ) : null}
+              ) : null} */}
             </span>
             <span className="shrink-0 items-center gap-1 text-xs text-muted-foreground sm:inline-flex">
               {dateRange ? (

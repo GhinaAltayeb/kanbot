@@ -5,7 +5,9 @@ import {
   LayoutDashboard,
   ListTodo,
   LogOut,
+  Menu,
   Sparkle,
+  X,
 } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -68,6 +70,7 @@ function preloadAiAssistantDrawer() {
 
 export function AppShell() {
   const [assistantOpen, setAssistantOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const { projectId } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
@@ -93,6 +96,7 @@ export function AppShell() {
           ?.label ?? 'Project')
 
   const handleProjectChange = (nextProjectId: string) => {
+    setSidebarOpen(false)
     navigate(nextProjectId ? `/projects/${nextProjectId}/backlog` : '/projects')
   }
 
@@ -104,8 +108,8 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-svh bg-background text-foreground">
-      <aside className="fixed inset-y-0 left-0 z-30 flex h-svh w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground">
-        <NavLink to="/projects" aria-label="Kanbot home" className="mb-8 inline-flex">
+      <aside id="app-sidebar" className={`fixed inset-y-0 left-0 z-40 flex h-svh w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground transition-transform duration-200 motion-reduce:transition-none lg:translate-x-0 lg:z-30 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <NavLink to="/projects" aria-label="Kanbot home" className="mb-8 inline-flex" onClick={() => setSidebarOpen(false)}>
           <img src={kanbotLogo} alt="Kanbot" className="h-auto w-36" />
         </NavLink>
 
@@ -184,6 +188,7 @@ export function AppShell() {
               aria-disabled={!projectId}
               onClick={(event) => {
                 if (!projectId) event.preventDefault()
+                else setSidebarOpen(false)
               }}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
@@ -219,9 +224,31 @@ export function AppShell() {
         </div>
       </aside>
 
-      <div className="ml-64 flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-6 shadow-sm">
-          <div className="min-w-0">
+      {sidebarOpen ? (
+        <div
+          className="fixed inset-0 z-30 bg-foreground/30 lg:hidden"
+          aria-hidden="true"
+          onClick={() => setSidebarOpen(false)}
+        />
+      ) : null}
+
+      <div className="flex min-w-0 flex-1 flex-col lg:ml-64">
+        <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-4 shadow-sm lg:px-9">
+          <button
+            type="button"
+            aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={sidebarOpen}
+            aria-controls="app-sidebar"
+            onClick={() => setSidebarOpen((open) => !open)}
+            className="mr-1 flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+          >
+            {sidebarOpen ? (
+              <X aria-hidden="true" className="size-5" />
+            ) : (
+              <Menu aria-hidden="true" className="size-5" />
+            )}
+          </button>
+          <div className="min-w-0 flex-1">
             <h1 className="text-lg font-semibold text-foreground">{pageTitle}</h1>
             {selectedProject ? (
               <p className="truncate text-xs text-muted-foreground">
@@ -229,7 +256,7 @@ export function AppShell() {
               </p>
             ) : null}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Button
               type="button"
               variant="ghost"
@@ -256,11 +283,11 @@ export function AppShell() {
               className="gap-2 shadow-sm"
             >
               <Sparkle aria-hidden="true" className="size-4" />
-              Ask AI
+              <span className="hidden sm:inline">Ask AI</span>
             </Button>
           </div>
         </header>
-        <main className="flex-1 px-6 py-8">
+        <main className="flex-1 px-6 lg:px-9 py-8">
           <Outlet />
         </main>
       </div>

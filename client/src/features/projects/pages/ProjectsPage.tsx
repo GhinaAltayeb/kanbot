@@ -69,7 +69,7 @@ export function ProjectsPage() {
   }
 
   return (
-    <section className="mx-auto max-w-5xl space-y-6">
+    <section className="mx-auto space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <p className="text-sm font-medium text-primary">Your workspace</p>
@@ -119,62 +119,75 @@ export function ProjectsPage() {
           }
         />
       ) : (
-        <div className="space-y-3">
+        <ul
+          aria-label="All projects"
+          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        >
           {projectsQuery.data.map((project) => (
-            <article
-              key={project.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-sm transition-[background-color,border-color,box-shadow] duration-150 hover:border-primary/40 hover:shadow-md motion-reduce:transition-none"
-            >
-              <button
-                type="button"
-                className="min-w-0 flex-1 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                onClick={() => navigate(`/projects/${project.id}/backlog`)}
-              >
-                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span
-                    aria-hidden="true"
-                    className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ${getProjectAvatarColor(project.key)}`}
+            <li key={project.id}>
+              <article className="group flex h-full flex-col rounded-xl border border-border bg-card shadow-sm transition-[background-color,border-color,box-shadow] duration-150 hover:border-primary/40 hover:shadow-md motion-reduce:transition-none">
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 rounded-t-xl p-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  onClick={() => navigate(`/projects/${project.id}/backlog`)}
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ${getProjectAvatarColor(project.key)}`}
+                    >
+                      {project.key.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="truncate text-base font-semibold text-foreground">
+                          {project.name}
+                        </span>
+                        <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                          {project.key}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                        {project.description || 'No description'}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                    <span>{project.stats.backlogCount} backlog todos</span>
+                    <span>
+                      Sprint:{' '}
+                      <span className="font-medium text-foreground">
+                        {project.stats.activeSprint?.name ?? 'None'}
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                <div className="flex items-center justify-end gap-2 border-t border-border px-4 py-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-label={`Edit ${project.name}`}
+                    onClick={() => openEditDialog(project)}
                   >
-                    {project.key.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="truncate text-base font-semibold text-foreground">
-                    {project.name}
-                  </span>
-                  <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                    {project.key}
-                  </span>
-                </span>
-                <span className="mt-2 block truncate text-sm text-muted-foreground">
-                  {project.description || 'No description'}
-                </span>
-                <span className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
-                  <span>{project.stats.backlogCount} backlog todos</span>
-                  <span>Active sprint: {project.stats.activeSprint?.name ?? 'None'}</span>
-                </span>
-              </button>
-              <div className="flex shrink-0 items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  aria-label={`Edit ${project.name}`}
-                  onClick={() => openEditDialog(project)}
-                >
-                  <Pencil aria-hidden="true" className="size-4" />
-                  <span className="sr-only">Edit</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  aria-label={`Delete ${project.name}`}
-                  onClick={() => setProjectToDelete(project)}
-                >
-                  <Trash2 aria-hidden="true" className="size-4" />
-                  <span className="sr-only">Delete</span>
-                </Button>
-              </div>
-            </article>
+                    <Pencil aria-hidden="true" className="size-3.5" />
+                    Edit
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    aria-label={`Delete ${project.name}`}
+                    onClick={() => setProjectToDelete(project)}
+                  >
+                    <Trash2 aria-hidden="true" className="size-3.5" />
+                    Delete
+                  </Button>
+                </div>
+              </article>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {projectDialogOpen ? (

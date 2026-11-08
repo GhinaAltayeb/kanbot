@@ -27,8 +27,8 @@ export function BacklogFilters({
   const hasFilters = Boolean(filters.search || filters.priority || filters.type)
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <label className="relative min-w-56 flex-1">
+    <div className="flex flex-wrap items-center gap-2">
+      <label className="relative min-w-48 flex-1">
         <Search
           aria-hidden="true"
           className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -39,51 +39,53 @@ export function BacklogFilters({
           value={searchValue}
           maxLength={100}
           onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="Search todos by key, title, description, or label"
+          placeholder="Search todos by key, title, or label"
           aria-label="Search todos"
           className="pl-9"
         />
       </label>
 
-      <Select
-        value={filters.priority ?? 'all'}
-        onValueChange={(value) => onFilterChange('priority', value)}
-      >
-        <SelectTrigger aria-label="Filter by priority" className="w-36">
-          {filters.priority ? titleCase(filters.priority) : 'All priorities'}
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All priorities</SelectItem>
-          {TODO_PRIORITIES.map((priority) => (
-            <SelectItem key={priority} value={priority}>
-              {titleCase(priority)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <div className="flex flex-wrap gap-2">
+        <Select
+          value={filters.priority ?? 'all'}
+          onValueChange={(value) => onFilterChange('priority', value)}
+        >
+          <SelectTrigger aria-label="Filter by priority" className="w-36">
+            {filters.priority ? titleCase(filters.priority) : 'All priorities'}
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All priorities</SelectItem>
+            {TODO_PRIORITIES.map((priority) => (
+              <SelectItem key={priority} value={priority}>
+                {titleCase(priority)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-      <Select
-        value={filters.type ?? 'all'}
-        onValueChange={(value) => onFilterChange('type', value)}
-      >
-        <SelectTrigger aria-label="Filter by type" className="w-32">
-          {filters.type ? titleCase(filters.type) : 'All types'}
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All types</SelectItem>
-          {TODO_TYPES.map((type) => (
-            <SelectItem key={type} value={type}>
-              {titleCase(type)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        <Select
+          value={filters.type ?? 'all'}
+          onValueChange={(value) => onFilterChange('type', value)}
+        >
+          <SelectTrigger aria-label="Filter by type" className="w-32">
+            {filters.type ? titleCase(filters.type) : 'All types'}
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All types</SelectItem>
+            {TODO_TYPES.map((type) => (
+              <SelectItem key={type} value={type}>
+                {titleCase(type)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-      {hasFilters ? (
-        <Button type="button" variant="ghost" size="sm" onClick={onClear}>
-          Clear filters
-        </Button>
-      ) : null}
+        {hasFilters ? (
+          <Button type="button" variant="ghost" size="sm" onClick={onClear}>
+            Clear filters
+          </Button>
+        ) : null}
+      </div>
     </div>
   )
 }

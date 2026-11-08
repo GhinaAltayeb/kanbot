@@ -123,17 +123,19 @@ export function ActiveSprintBoard({
           },
         }}
       >
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {boardStatuses.map((status) => (
-            <BoardColumn
-              key={status}
-              status={status}
-              todos={columns[status]}
-              onTodoSelect={setSelectedTodo}
-              onMoveTodo={boardDnd.moveToStatus}
-              dragDisabled={boardDnd.isMoving}
-            />
-          ))}
+        <div className="overflow-x-auto">
+          <div className="grid min-w-[42rem] gap-4 md:grid-cols-2 xl:grid-cols-4 xl:min-w-0">
+            {boardStatuses.map((status) => (
+              <BoardColumn
+                key={status}
+                status={status}
+                todos={columns[status]}
+                onTodoSelect={setSelectedTodo}
+                onMoveTodo={boardDnd.moveToStatus}
+                dragDisabled={boardDnd.isMoving}
+              />
+            ))}
+          </div>
         </div>
         <DragOverlay dropAnimation={null}>
           {boardDnd.activeTodo ? (

@@ -55,7 +55,7 @@ export function TodoRow({
         transition,
         opacity: isDragging ? 0.35 : undefined,
       }}
-      className="flex items-center gap-2 px-2 sm:px-4"
+      className="flex items-center gap-2 px-2 md:px-4"
     >
       <button
         ref={setActivatorNodeRef}
@@ -72,7 +72,7 @@ export function TodoRow({
         type="button"
         onClick={() => onSelect(todo)}
         aria-label={`Edit ${todo.key}: ${todo.title}`}
-        className="grid min-w-0 flex-1 gap-3 py-4 text-left outline-none focus-visible:rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_auto] sm:items-center"
+        className="grid min-w-0 flex-1 gap-2 py-4 text-left outline-none focus-visible:rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring md:grid-cols-[5rem_minmax(0,1fr)_auto_auto_auto] md:items-center"
       >
         <span className="font-mono text-xs font-medium text-muted-foreground">
           {todo.key}
@@ -91,10 +91,17 @@ export function TodoRow({
               ))}
             </ul>
           ) : null}
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 md:hidden">
+            <TypeIcon type={todo.type} />
+            <PriorityBadge priority={todo.priority} />
+            <PointsBadge points={todo.storyPoints} />
+          </div>
         </div>
-        <TypeIcon type={todo.type} />
-        <PriorityBadge priority={todo.priority} />
-        <PointsBadge points={todo.storyPoints} />
+        <div className="hidden md:contents">
+          <TypeIcon type={todo.type} />
+          <PriorityBadge priority={todo.priority} />
+          <PointsBadge points={todo.storyPoints} />
+        </div>
       </button>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>

@@ -13,7 +13,7 @@ export function ProjectSectionPlaceholder() {
   const title = sectionTitles[section] ?? 'Project'
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto">
       <EmptyState title={`${title} is coming soon`} />
     </div>
   )

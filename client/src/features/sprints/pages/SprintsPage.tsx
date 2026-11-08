@@ -43,7 +43,7 @@ export function SprintsPage() {
   const sprints = sprintsQuery.data
 
   return (
-    <section className="mx-auto max-w-5xl space-y-6">
+    <section className="mx-auto space-y-6">
       <header className="space-y-2">
         <p className="text-sm font-medium text-primary">Project history</p>
         <h1 className="text-2xl font-semibold tracking-tight">Sprints</h1>
@@ -65,7 +65,10 @@ export function SprintsPage() {
           }
         />
       ) : (
-        <ul aria-label="All sprints" className="space-y-3">
+        <ul
+          aria-label="All sprints"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {sprints.map((sprint) => {
             const stats =
               sprint.status === 'completed' && sprint.completedStats
@@ -76,20 +79,28 @@ export function SprintsPage() {
               <li key={sprint.id}>
                 <Link
                   to={`/projects/${encodeURIComponent(projectId)}/sprints/${encodeURIComponent(sprint.id)}`}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-4 outline-none transition-[background-color,border-color,box-shadow] duration-150 hover:border-primary/40 hover:bg-primary-faint/40 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+                  className="flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-4 outline-none transition-[background-color,border-color,box-shadow] duration-150 hover:border-primary/40 hover:bg-primary-faint/40 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
                 >
-                  <div className="min-w-0 space-y-2">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <h2 className="font-medium text-foreground">{sprint.name}</h2>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <div className="flex min-w-0 items-start justify-between gap-2">
+                      <h2 className="min-w-0 truncate text-sm font-semibold text-foreground">
+                        {sprint.name}
+                      </h2>
                       <SprintStatusBadge status={sprint.status} />
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {formatSprintDates(sprint.startDate, sprint.endDate)}
                     </p>
                   </div>
-                  <p className="text-sm font-medium text-secondary-foreground">
-                    {stats.donePoints} / {stats.totalPoints} pts
-                  </p>
+                  <div className="flex items-center justify-between border-t border-border pt-3">
+                    <span className="text-xs text-muted-foreground">Points done</span>
+                    <span className="text-sm font-semibold text-foreground">
+                      {stats.donePoints}
+                      <span className="font-normal text-muted-foreground">
+                        {' '}/ {stats.totalPoints}
+                      </span>
+                    </span>
+                  </div>
                 </Link>
               </li>
             )

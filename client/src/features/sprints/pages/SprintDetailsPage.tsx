@@ -173,20 +173,22 @@ export function SprintDetailsPage() {
             {todos.map((todo) => (
               <li
                 key={todo.id}
-                className="flex flex-wrap items-center gap-3 py-3 transition-colors duration-150 first:pt-0 last:pb-0 hover:bg-primary-faint/40 motion-reduce:transition-none"
+                className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 py-3 transition-colors duration-150 first:pt-0 last:pb-0 hover:bg-primary-faint/40 motion-reduce:transition-none sm:flex sm:flex-wrap sm:items-center sm:gap-3"
               >
-                <span className="w-20 shrink-0 font-mono text-xs font-medium text-muted-foreground">
+                <span className="font-mono text-xs font-medium text-muted-foreground">
                   {todo.key}
                 </span>
-                <span className="min-w-40 flex-1 text-sm font-medium text-foreground">
+                <span className="min-w-0 truncate text-sm font-medium text-foreground">
                   {todo.title}
                 </span>
-                <TypeIcon type={todo.type} />
-                <PriorityBadge priority={todo.priority} />
-                <PointsBadge points={todo.storyPoints} />
-                <span className="w-24 text-right text-xs text-muted-foreground">
-                  {statusLabels[todo.status]}
-                </span>
+                <div className="col-span-2 flex flex-wrap items-center gap-1.5 sm:contents">
+                  <TypeIcon type={todo.type} />
+                  <PriorityBadge priority={todo.priority} />
+                  <PointsBadge points={todo.storyPoints} />
+                  <span className="ml-auto text-xs text-muted-foreground sm:w-24 sm:text-right">
+                    {statusLabels[todo.status]}
+                  </span>
+                </div>
               </li>
             ))}
           </ul>
