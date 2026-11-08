@@ -1,12 +1,15 @@
 import { Link, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import { Download } from 'lucide-react'
 import { ApiError } from '@/api/client'
 import * as sprintsApi from '@/api/sprints'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/EmptyState'
 import { RetryErrorState } from '@/components/RetryErrorState'
 import { Spinner } from '@/components/Spinner'
+import { useToast } from '@/components/toast-context'
 import { queryKeys } from '@/lib/query-keys'
+import { downloadBlob, sprintToMarkdown } from '@/lib/export'
 import { SprintSummarySection } from '@/features/ai/components/SprintSummarySection'
 import { formatSprintDates } from '@/features/sprints/sprint-utils'
 import { PriorityBadge } from '@/features/todos/components/PriorityBadge'
@@ -14,6 +17,7 @@ import { PointsBadge } from '@/features/todos/components/PointsBadge'
 import { TypeIcon } from '@/features/todos/components/TypeIcon'
 import { SprintStatusBadge } from '@/features/sprints/components/SprintStatusBadge'
 import { useSprint } from '@/features/sprints/hooks/useSprints'
+import { useProject } from '@/features/projects/hooks/useProjects'
 import type { TodoStatus } from '@/types/api'
 
 const statusLabels: Record<TodoStatus, string> = {
@@ -61,6 +65,22 @@ export function SprintDetailsPage() {
     },
     enabled: Boolean(sprintId && sprintQuery.data),
   })
+
+  const projectQuery = useProject(projectId)
+  const showToast = useToast()
+
+  const handleExportMarkdown = () => {
+    if (!sprintQuery.data || !boardQuery.data) return
+    const projectKey = projectQuery.data?.key ?? projectId ?? 'sprint'
+    const sprintSlug = sprintQuery.data.name.toLowerCase().replace(/\s+/g, '-')
+    const filename = `${projectKey}-${sprintSlug}.md`
+    downloadBlob(
+      sprintToMarkdown(sprintQuery.data, boardQuery.data),
+      filename,
+      'text/markdown;charset=utf-8;',
+    )
+    showToast({ message: `Exported ${filename}`, tone: 'success' })
+  }
 
   if (!projectId || !sprintId) {
     return (
@@ -137,9 +157,22 @@ export function SprintDetailsPage() {
         >
           Sprints
         </Link>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{sprint.name}</h1>
-          <SprintStatusBadge status={sprint.status} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight">{sprint.name}</h1>
+            <SprintStatusBadge status={sprint.status} />
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleExportMarkdown}
+            disabled={!boardQuery.data}
+            title={!boardQuery.data ? 'Loading sprint data…' : undefined}
+          >
+            <Download aria-hidden="true" className="size-4" />
+            Export summary
+          </Button>
         </div>
         <p className="text-sm text-muted-foreground">
           {formatSprintDates(sprint.startDate, sprint.endDate)}

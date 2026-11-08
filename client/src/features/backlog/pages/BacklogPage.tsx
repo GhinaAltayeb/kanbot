@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
-import { CalendarPlus, Sparkles } from 'lucide-react'
+import { CalendarPlus, Download, Sparkles } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { GenerateTodosDialog } from '@/features/ai/components/GenerateTodosDialog'
@@ -18,6 +18,15 @@ import { TodoDeleteDialog } from '@/features/todos/components/TodoDeleteDialog'
 import { TodoDetailsDialog } from '@/features/todos/components/TodoDetailsDialog'
 import { TodoDragPreview } from '@/features/todos/components/TodoRow'
 import type { Todo } from '@/types/api'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { useToast } from '@/components/toast-context'
+import { useProject } from '@/features/projects/hooks/useProjects'
+import { downloadBlob, todosToCSV, todosToMarkdown } from '@/lib/export'
 
 export function BacklogPage() {
   const { projectId } = useParams()
@@ -75,9 +84,31 @@ export function BacklogPage() {
     disabled: draggingDisabled,
   })
 
+  const projectQuery = useProject(projectId)
+  const showToast = useToast()
+
   const openDeleteDialog = (todo: Todo) => {
     setTodoToDelete(todo)
     setDeleteOpen(true)
+  }
+
+  const exportedTodos = backlogQuery.data ?? []
+  const projectKey = projectQuery.data?.key ?? projectId ?? 'project'
+
+  const handleExportCSV = () => {
+    const filename = `${projectKey}-backlog.csv`
+    downloadBlob(todosToCSV(exportedTodos), filename, 'text/csv;charset=utf-8;')
+    showToast({ message: `Exported ${filename}`, tone: 'success' })
+  }
+
+  const handleExportMarkdown = () => {
+    const filename = `${projectKey}-backlog.md`
+    downloadBlob(
+      todosToMarkdown(exportedTodos, projectQuery.data?.name),
+      filename,
+      'text/markdown;charset=utf-8;',
+    )
+    showToast({ message: `Exported ${filename}`, tone: 'success' })
   }
 
   if (!projectId) {
@@ -103,6 +134,33 @@ export function BacklogPage() {
             <Sparkles aria-hidden="true" className="size-4" />
             Plan sprint with AI
           </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={backlogQuery.isPending || exportedTodos.length === 0}
+                title={
+                  backlogQuery.isPending
+                    ? 'Loading backlog…'
+                    : exportedTodos.length === 0
+                      ? 'Nothing to export'
+                      : undefined
+                }
+              >
+                <Download aria-hidden="true" className="size-4" />
+                Export
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onSelect={handleExportCSV}>
+                Export as CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={handleExportMarkdown}>
+                Export as Markdown
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button
             type="button"
             onClick={() => setCreateSprintOpen(true)}
