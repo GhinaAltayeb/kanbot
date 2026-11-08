@@ -8,7 +8,11 @@ import { AuthProvider } from '@/features/auth/components/AuthProvider'
 
 export default function App() {
   const location = useLocation()
-  const resetKey = `${location.pathname}${location.search}${location.hash}`
+  // Use only pathname as the error-boundary reset key. Including search/hash
+  // would remount the entire component tree on every filter keystroke because
+  // the debounced search writes to the URL — that is the root cause of the
+  // backlog flash.
+  const resetKey = location.pathname
   return (
     <AppErrorBoundary key={resetKey}>
       <ToastProvider>

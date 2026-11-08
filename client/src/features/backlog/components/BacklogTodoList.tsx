@@ -71,50 +71,6 @@ function BacklogError({ query }: { query: BacklogQuery }) {
   )
 }
 
-function EmptyBacklog({
-  hasFilters,
-  onClearFilters,
-  onCreateTodo,
-  onGenerateTodos,
-}: Pick<
-  BacklogTodoListProps,
-  'hasFilters' | 'onClearFilters' | 'onCreateTodo' | 'onGenerateTodos'
->) {
-  if (hasFilters) {
-    return (
-      <EmptyState
-        icon={<Search className="size-8" />}
-        title="No todos match your filters"
-        description="Try a different search or clear the selected filters."
-        action={
-          <Button type="button" variant="outline" onClick={onClearFilters}>
-            Clear filters
-          </Button>
-        }
-      />
-    )
-  }
-
-  return (
-    <EmptyState
-      icon={<ListTodo className="size-8" />}
-      title="Your backlog is empty"
-      description="Add a todo to start shaping the work you might take on next."
-      action={
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button type="button" onClick={onCreateTodo}>
-            Create todo
-          </Button>
-          <Button type="button" variant="outline" onClick={onGenerateTodos}>
-            <Sparkles aria-hidden="true" className="size-4" />
-            Generate todos with AI
-          </Button>
-        </div>
-      }
-    />
-  )
-}
-
 export function BacklogTodoList({
   query,
   sprints,
@@ -134,11 +90,20 @@ export function BacklogTodoList({
     disabled: dragDisabled || query.isPending || query.isError,
   })
 
-  if (query.isPending) return <BacklogLoadingSkeleton />
-  if (query.isError) return <BacklogError query={query} />
+  // First load only: no cached data available yet.
+  if (query.isPending && !query.data) {
+    return <BacklogLoadingSkeleton />
+  }
+
+  // Hard error with no usable placeholder data.
+  if (query.isError && !query.data) {
+    return <BacklogError query={query} />
+  }
 
   const todos = query.data ?? []
   const totalPoints = todos.reduce((total, todo) => total + (todo.storyPoints ?? 0), 0)
+  // isFetching is true when placeholderData is showing and the new request is in flight.
+  const isRefetching = query.isFetching && Boolean(query.data)
 
   return (
     <div
@@ -147,6 +112,16 @@ export function BacklogTodoList({
         isOver ? 'ring-2 ring-ring' : ''
       }`}
     >
+      {/* Non-blocking thin progress bar — visible only while a filtered request is loading */}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-label={isRefetching ? 'Updating backlog' : undefined}
+        className={`h-0.5 w-full transition-opacity duration-200 motion-reduce:transition-none ${
+          isRefetching ? 'bg-primary opacity-100' : 'bg-transparent opacity-0'
+        }`}
+      />
+
       <button
         type="button"
         aria-expanded={expanded}
@@ -170,7 +145,10 @@ export function BacklogTodoList({
       {expanded ? (
         <div
           id="backlog-todos-content"
-          className={`min-h-24 border-t border-border ${isOver ? 'bg-primary-soft' : ''}`}
+          aria-busy={isRefetching}
+          className={`min-h-24 border-t border-border transition-opacity duration-150 motion-reduce:transition-none ${
+            isRefetching ? 'opacity-60' : 'opacity-100'
+          } ${isOver ? 'bg-primary-soft' : ''}`}
         >
           <SortableContext
             items={todos.map((todo) => todo.id)}
@@ -190,14 +168,38 @@ export function BacklogTodoList({
                   />
                 ))}
               </ul>
-            ) : (
-              <EmptyBacklog
-                hasFilters={hasFilters}
-                onClearFilters={onClearFilters}
-                onCreateTodo={onCreateTodo}
-                onGenerateTodos={onGenerateTodos}
-              />
-            )}
+            ) : !isRefetching ? (
+              // Only show empty states once the request has settled.
+              hasFilters ? (
+                <EmptyState
+                  icon={<Search className="size-8" />}
+                  title="No todos match your filters"
+                  description="Try a different search or clear the selected filters."
+                  action={
+                    <Button type="button" variant="outline" onClick={onClearFilters}>
+                      Clear filters
+                    </Button>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  icon={<ListTodo className="size-8" />}
+                  title="Your backlog is empty"
+                  description="Add a todo to start shaping the work you might take on next."
+                  action={
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <Button type="button" onClick={onCreateTodo}>
+                        Create todo
+                      </Button>
+                      <Button type="button" variant="outline" onClick={onGenerateTodos}>
+                        <Sparkles aria-hidden="true" className="size-4" />
+                        Generate todos with AI
+                      </Button>
+                    </div>
+                  }
+                />
+              )
+            ) : null /* Keep min-h-24 space while still fetching */}
           </SortableContext>
         </div>
       ) : null}

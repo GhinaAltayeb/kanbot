@@ -199,74 +199,91 @@ export function PlannedSprintSection({
           </div>
         </div>
         {expanded ? (
-          <div
-            ref={setNodeRef}
-            className={`min-h-24 border-t border-border ${isOver ? 'bg-primary-soft' : ''}`}
-          >
-            <SortableContext
-              items={todos.map((todo) => todo.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              {sprintTodos.isPending ? (
-                <div className="flex justify-center px-4 py-6">
-                  <Spinner label={`Loading ${sprint.name}`} />
-                </div>
-              ) : sprintTodos.isError ? (
-                <div
-                  role="alert"
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-5"
+          <>
+            {/* Thin non-blocking refetch indicator */}
+            {sprintTodos.isFetching && sprintTodos.data ? (
+              <div
+                role="status"
+                aria-label={`Updating ${sprint.name}`}
+                className="h-0.5 w-full bg-primary transition-opacity duration-200 motion-reduce:transition-none"
+              />
+            ) : null}
+
+            {/* First-load spinner — only when there is no data at all yet */}
+            {sprintTodos.isPending && !sprintTodos.data ? (
+              <div className="flex min-h-24 justify-center px-4 py-6 border-t border-border">
+                <Spinner label={`Loading ${sprint.name}`} />
+              </div>
+            ) : sprintTodos.isError && !sprintTodos.data ? (
+              <div
+                role="alert"
+                className="flex min-h-24 flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-5"
+              >
+                <p className="text-sm text-destructive">
+                  {sprintTodos.error instanceof Error
+                    ? sprintTodos.error.message
+                    : `Unable to load ${sprint.name}.`}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void sprintTodos.refetch()}
                 >
-                  <p className="text-sm text-destructive">
-                    {sprintTodos.error instanceof Error
-                      ? sprintTodos.error.message
-                      : `Unable to load ${sprint.name}.`}
-                  </p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void sprintTodos.refetch()}
-                  >
-                    Try again
-                  </Button>
-                </div>
-              ) : todos.length === 0 ? (
-                hasFilters ? (
-                  <EmptyState
-                    title="No todos match your filters"
-                    description={`No todos in ${sprint.name} match the current search and filters.`}
-                    action={
-                      <Button type="button" variant="outline" onClick={onClearFilters}>
-                        Clear filters
-                      </Button>
-                    }
-                  />
-                ) : (
-                  <EmptyState
-                    title="No todos in this sprint"
-                    description="Todos added to this sprint will appear here."
-                  />
-                )
-              ) : (
-                <ul
-                  aria-label={`${sprint.name} todos`}
-                  className="divide-y divide-border"
+                  Try again
+                </Button>
+              </div>
+            ) : (
+              <div
+                ref={setNodeRef}
+                aria-busy={sprintTodos.isFetching}
+                className={`min-h-24 border-t border-border transition-opacity duration-150 motion-reduce:transition-none ${
+                  sprintTodos.isFetching ? 'opacity-60' : 'opacity-100'
+                } ${isOver ? 'bg-primary-soft' : ''}`}
+              >
+                <SortableContext
+                  items={todos.map((todo) => todo.id)}
+                  strategy={verticalListSortingStrategy}
                 >
-                  {todos.map((todo) => (
-                    <TodoRow
-                      key={todo.id}
-                      todo={todo}
-                      sprints={sprints}
-                      dragDisabled={dragDisabled}
-                      onSelect={onTodoSelect}
-                      onDelete={onTodoDelete}
-                      onMoveTodo={onMoveTodo}
-                    />
-                  ))}
-                </ul>
-              )}
-            </SortableContext>
-          </div>
+                  {todos.length > 0 ? (
+                    <ul
+                      aria-label={`${sprint.name} todos`}
+                      className="divide-y divide-border"
+                    >
+                      {todos.map((todo) => (
+                        <TodoRow
+                          key={todo.id}
+                          todo={todo}
+                          sprints={sprints}
+                          dragDisabled={dragDisabled}
+                          onSelect={onTodoSelect}
+                          onDelete={onTodoDelete}
+                          onMoveTodo={onMoveTodo}
+                        />
+                      ))}
+                    </ul>
+                  ) : !sprintTodos.isFetching ? (
+                    hasFilters ? (
+                      <EmptyState
+                        title="No todos match your filters"
+                        description={`No todos in ${sprint.name} match the current search and filters.`}
+                        action={
+                          <Button type="button" variant="outline" onClick={onClearFilters}>
+                            Clear filters
+                          </Button>
+                        }
+                      />
+                    ) : (
+                      <EmptyState
+                        title="No todos in this sprint"
+                        description="Todos added to this sprint will appear here."
+                      />
+                    )
+                  ) : null}
+                </SortableContext>
+              </div>
+            )}
+          </>
         ) : null}
       </section>
 
