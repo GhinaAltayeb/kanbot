@@ -69,8 +69,9 @@ function preloadAiAssistantDrawer() {
 }
 
 export function AppShell() {
-  const [assistantOpen, setAssistantOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const assistantOpen = useAiChatStore((state) => state.assistantOpen)
+  const setAssistantOpen = useAiChatStore((state) => state.setAssistantOpen)
   const { projectId } = useParams()
   const location = useLocation()
   const navigate = useNavigate()

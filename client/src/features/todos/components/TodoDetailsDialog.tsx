@@ -62,6 +62,7 @@ export function TodoDetailsDialog({
               className="flex min-h-0 flex-col overflow-y-auto overscroll-contain"
             >
               <TodoDetailsFormFields
+                todo={todo}
                 control={detailsForm.control}
                 register={detailsForm.register}
                 errors={detailsForm.errors}
